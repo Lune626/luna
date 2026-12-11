@@ -67,6 +67,11 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 
 .mas{display:flex;gap:12px;align-items:center}
 .mas svg{width:84px;height:84px;flex:none;animation:fl 3.2s ease-in-out infinite}
+@keyframes hop{30%{transform:translateY(-16px) scale(1.08)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
+.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.sk{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 4px;font-size:12px;color:var(--ink)}
+.sk svg{width:64px;height:64px;display:block;margin:0 auto 2px}
+.sk.on{border-color:var(--rose);background:#fff;font-weight:700}
 @keyframes fl{50%{transform:translateY(-5px)}}
 .eye{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
 @keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
@@ -152,7 +157,7 @@ const FLOW=['Léger','Moyen','Abondant'];
 let view='home',cm=new Date(today().getFullYear(),today().getMonth(),1,12),sel=null,resetArm=false;
 const $=id=>document.getElementById(id);
 function render(){
-  $('nav').innerHTML=[['home','🌸','Aujourd\'hui'],['chat','🌙','Lulu'],['cal','📅','Calendrier'],['tips','💡','Conseils'],['set','⚙️','Réglages']]
+  $('nav').innerHTML=[['home','🌸','Aujourd\'hui'],['chat','🌙',MN()],['cal','📅','Calendrier'],['tips','💡','Conseils'],['set','⚙️','Réglages']]
    .map(([k,i,t])=>`<button class="${view===k?'on':''}" data-v="${k}"><i>${i}</i>${t}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
   const M=model();
@@ -217,7 +222,10 @@ function tips(M){
     sec('Les phases du cycle',["<b>Menstruation</b> : les règles, jours 1 à 5 environ.","<b>Folliculaire</b> : le corps prépare un ovule, l'énergie monte.","<b>Ovulation</b> : libération de l'ovule, ~14 jours avant les prochaines règles.","<b>Lutéale</b> : le corps se prépare à d'éventuelles règles, SPM possible."]);
 }
 function set(M){
-  return `<h1>Réglages</h1><div class="card"><h2>Valeurs par défaut</h2><p class="sub">Utilisées tant que tu n'as pas assez de cycles enregistrés.</p>
+  return `<h1>Réglages</h1><div class="card"><h2>Ma mascotte</h2><p class="sub">Choisis ton petit compagnon et donne-lui un nom 💕</p>
+   <div class="skins">${SKINS.map(([k,n])=>`<button class="sk ${(S.skin||'boule')===k?'on':''}" data-skin="${k}">${mascot('happy',k)}${n}</button>`).join('')}</div>
+   <div class="set" style="margin-top:12px"><span>Son prénom</span><input id="mn" maxlength="14" placeholder="Lulu" value="${esc(S.mname||'')}" style="width:130px;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit"></div></div>
+   <div class="card"><h2>Valeurs par défaut</h2><p class="sub">Utilisées tant que tu n'as pas assez de cycles enregistrés.</p>
    <div class="set"><span>Durée du cycle (jours)</span><input type="number" id="sc" min="20" max="45" value="${S.cycle}"></div>
    <div class="set"><span>Durée des règles (jours)</span><input type="number" id="sp" min="2" max="10" value="${S.plen}"></div></div>
    <div class="card"><h2>Mes données</h2><p class="sub">Tout est stocké uniquement dans ton navigateur, sur cet appareil. Rien n'est envoyé ailleurs.</p>
@@ -226,18 +234,29 @@ function set(M){
 
 // ---------- mascotte Lulu ----------
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function mascot(m){
-  const eyes=m==='sleepy'?'<path d="M44 58q6 5 12 0M68 58q6 5 12 0" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>'
-   :m==='love'?'<text x="43" y="64" font-size="17" fill="#e0507a">♥</text><text x="67" y="64" font-size="17" fill="#e0507a">♥</text>'
-   :'<ellipse class="eye" cx="50" cy="57" rx="4.5" ry="6" fill="#3a2a35"/><ellipse class="eye" cx="74" cy="57" rx="4.5" ry="6" fill="#3a2a35"/><circle cx="51.5" cy="54.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="54.5" r="1.6" fill="#fff"/>';
-  const mouth=m==='care'?'M54 76q8 5 16 0':m==='sleepy'?'M58 77q4 4 8 0':'M50 73q12 13 24 0';
-  return `<svg viewBox="0 0 124 124" aria-label="Lulu"><defs><radialGradient id="lg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffc2d4"/><stop offset="1" stop-color="#f0678f"/></radialGradient></defs>
-  <ellipse cx="62" cy="116" rx="26" ry="5" fill="#0001"/>
-  <path d="M62 8a14 14 0 1 0 8 25 11 11 0 1 1-8-25z" fill="#7c5cbf"/>
-  <circle cx="62" cy="68" r="44" fill="url(#lg)"/>
-  <circle cx="36" cy="72" r="7" fill="#ff8fb0" opacity=".6"/><circle cx="88" cy="72" r="7" fill="#ff8fb0" opacity=".6"/>
-  ${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Fleur'],['coeur','Cœur']];
+const MN=()=>S.mname||'Lulu';
+function face(m){
+  const eyes=m==='sleepy'?'<path d="M-18 -2q6 5 12 0M6 -2q6 5 12 0" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>'
+   :m==='love'?'<text x="-20" y="5" font-size="17" fill="#e0507a">♥</text><text x="3" y="5" font-size="17" fill="#e0507a">♥</text>'
+   :'<ellipse class="eye" cx="-12" cy="-2" rx="4.5" ry="6" fill="#3a2a35"/><ellipse class="eye" cx="12" cy="-2" rx="4.5" ry="6" fill="#3a2a35"/><circle cx="-10.5" cy="-4.5" r="1.7" fill="#fff"/><circle cx="13.5" cy="-4.5" r="1.7" fill="#fff"/>';
+  const mouth=m==='care'?'M-8 15q8 5 16 0':m==='sleepy'?'M-4 16q4 4 8 0':'M-12 12q12 13 24 0';
+  return `<circle cx="-26" cy="10" r="6.5" fill="#ff8fb0" opacity=".55"/><circle cx="26" cy="10" r="6.5" fill="#ff8fb0" opacity=".55"/>${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 }
+function mascot(m,skin){
+  skin=skin||S.skin||'boule';let body='',fx=62,fy=60,fs=1;
+  if(skin==='goutte'){fy=84;fs=.92;body=`<path d="M62 8C62 8 20 56 20 84a42 42 0 0 0 84 0C104 56 62 8 62 8z" fill="url(#gg)"/><path d="M40 78q0-14 10-28" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>`}
+  else if(skin==='lune'){fy=66;body=`<circle cx="62" cy="64" r="46" fill="#ffe9a8"/><circle cx="90" cy="38" r="7" fill="#f5d675"/><circle cx="32" cy="86" r="8" fill="#f5d675"/><circle cx="92" cy="92" r="5" fill="#f5d675"/><path d="M104 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#7c5cbf"/><path d="M16 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#b9a3f0"/>`}
+  else if(skin==='tampon'){fy=48;fs=.8;body=`<rect x="38" y="12" width="48" height="82" rx="24" fill="#fff" stroke="#f4a9c0" stroke-width="3.5"/><path d="M44 80h36" stroke="#f4a9c0" stroke-width="3" opacity=".6"/><rect x="38" y="76" width="48" height="18" rx="9" fill="#ffd3e0"/><path d="M62 94q-9 8 0 14t0 12" stroke="#f4a9c0" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="62" cy="120" r="3" fill="#f4a9c0"/>`}
+  else if(skin==='serviette'){fy=64;fs=.78;body=`<rect x="42" y="24" width="40" height="18" rx="9" fill="#ffd3e0" stroke="#f4a9c0" stroke-width="3"/><rect x="42" y="88" width="40" height="18" rx="9" fill="#ffd3e0" stroke="#f4a9c0" stroke-width="3"/><rect x="10" y="38" width="104" height="54" rx="27" fill="#fff" stroke="#f4a9c0" stroke-width="3.5"/><rect x="20" y="48" width="84" height="34" rx="17" fill="#ffe6ee"/>`}
+  else if(skin==='fleur'){fy=62;fs=.72;body=[0,60,120,180,240,300].map(a=>`<circle cx="${62+36*Math.cos(a*Math.PI/180)}" cy="${62+36*Math.sin(a*Math.PI/180)}" r="22" fill="#ff9ec0"/>`).join('')+`<circle cx="62" cy="62" r="33" fill="#ffd36b"/>`}
+  else if(skin==='coeur'){fy=62;fs=.85;body=`<path d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z" fill="url(#hg)"/><path d="M30 48q4-10 14-12" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>`}
+  else body=`<path d="M62 8a14 14 0 1 0 8 25 11 11 0 1 1-8-25z" fill="#7c5cbf"/><circle cx="62" cy="68" r="44" fill="url(#lg)"/>`;
+  if(skin==='boule'){fy=60}
+  return `<svg viewBox="0 0 124 124" aria-label="${esc(MN())}"><defs><radialGradient id="lg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffc2d4"/><stop offset="1" stop-color="#f0678f"/></radialGradient><radialGradient id="gg" cx=".35" cy=".35"><stop offset="0" stop-color="#ff8a9b"/><stop offset="1" stop-color="#e0344f"/></radialGradient><radialGradient id="hg" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9ab4"/><stop offset="1" stop-color="#e8456f"/></radialGradient></defs>
+  <ellipse cx="62" cy="118" rx="26" ry="4.5" fill="#0001"/>${body}<g transform="translate(${fx} ${fy}) scale(${fs})">${face(m)}</g></svg>`;
+}
+const CUTE=["Hihi, ça chatouille ! 🥰","Je suis là pour toi 💜","Tu fais du super boulot, tu sais ?","Un petit câlin ? 🤗","N'oublie pas de boire de l'eau 💧","Tu es plus forte que tu ne le crois ✨","Je t'aime bien, toi 🌸"];
 function logToday(patch){
   const k=iso(today()),L=S.logs[k]||{};
   if(patch.sym){L.sym=L.sym||[];if(!L.sym.includes(patch.sym))L.sym.push(patch.sym)}
@@ -264,7 +283,7 @@ function summary(M){
 }
 function greet(M){
   const ph=phase(M),st=streak(),dn=M.next?diff(M.next.start,M.t):null;let t;
-  if(!M.last)t=`Coucou${nm()} ! Je suis Lulu 🌙 Dis-moi quand ont commencé tes dernières règles, je m'occupe du reste.`;
+  if(!M.last)t=`Coucou${nm()} ! Je suis ${MN()} 🌙 Dis-moi quand ont commencé tes dernières règles, je m'occupe du reste.`;
   else if(ph.k==='late')t=`Hum${nm()}, tes règles ont du retard. Pas de panique, ça arrive. Si tu as un doute, un test de grossesse peut aider.`;
   else if(ph.k==='mens')t=`Jour ${M.day} de tes règles${nm()}. Bouillotte, eau chaude et repos : prends soin de toi 💧`;
   else if(dn!==null&&dn>=0&&dn<=3)t=`Tes règles arrivent ${dn===0?"aujourd'hui":'dans '+dn+' jour'+(dn>1?'s':'')}${nm()} ! Pense à avoir tes protections sous la main.`;
@@ -278,8 +297,8 @@ function lulMood(M){const ph=phase(M);if(!ph)return'happy';if(ph.k==='mens'||ph.
 function mascotCard(M){
   const L=S.logs[iso(M.t)]||{};
   const ci=L.mood?'':`<div class="lab" style="margin:12px 0 6px">Comment te sens-tu aujourd'hui ?</div><div class="chips">${MOOD.map(x=>`<button class="chip m" data-ci="${x}">${x}</button>`).join('')}</div>`;
-  return `<div class="card"><div class="mas">${mascot(lulMood(M))}<div class="bub">${esc(greet(M))}</div></div>${ci}
-   <button class="btn alt" id="goChat" style="margin-top:12px">💬 Parler à Lulu</button></div>`;
+  return `<div class="card"><div class="mas"><span id="mpet" style="cursor:pointer">${mascot(lulMood(M))}</span><div class="bub" id="bub">${esc(greet(M))}</div></div>${ci}
+   <button class="btn alt" id="goChat" style="margin-top:12px">💬 Parler à ${MN()}</button></div>`;
 }
 
 // ---------- chat ----------
@@ -306,17 +325,17 @@ function reply(txt,M){
   if(/medecin|urgence|saignement|abondant|caillot|fievre/.test(t))out.push("Consulte un·e médecin si : règles très abondantes (protection saturée en 1 à 2 h), caillots volumineux, douleurs insupportables, saignements entre les règles. Fièvre ou malaise avec un tampon : retire-le et va aux urgences.");
   if(/merci/.test(t))out.push(pick(["Avec plaisir 💜","De rien, je suis là !","Toujours là pour toi 🌙"]));
   if(/^(bonjour|salut|coucou|hello|hey)/.test(t))out.push(greet(M));
-  if(/qui es|ton nom|t'appelles/.test(t))out.push("Je suis Lulu, la mascotte de Luna 🌙 Je ne suis pas médecin : je suis un petit programme qui t'aide à suivre ton cycle.");
+  if(/qui es|ton nom|t'appelles/.test(t))out.push(`Je suis ${MN()}, la mascotte de Luna 🌙 Je ne suis pas médecin : je suis un petit programme qui t'aide à suivre ton cycle.`);
   if(/appelle|prenom/.test(t)&&/moi/.test(t)){awaitName=true;out.push("Avec plaisir ! Comment veux-tu que je t'appelle ?")}
   if(!out.length)out.push("Je ne suis pas sûre de comprendre 🙈 Je réponds surtout sur : tes symptômes, ton humeur, tes prévisions, ton suivi, des conseils. Essaie un des boutons !");
   return out.join('\n\n');
 }
 function chatV(M){
   if(!chat.length){chat.push({u:0,t:greet(M)});if(!S.name){chat.push({u:0,t:"Au fait, comment veux-tu que je t'appelle ?"});awaitName=true}}
-  return `<div class="mas" style="margin-top:4px">${mascot(lulMood(M))}<div><h1>Lulu</h1><p class="sub">Ta compagne de cycle · réponses automatiques</p></div></div>
+  return `<div class="mas" style="margin-top:4px">${mascot(lulMood(M))}<div><h1>${esc(MN())}</h1><p class="sub">Ta compagne de cycle · réponses automatiques</p></div></div>
   <div class="chat" id="chat">${chat.map(m=>`<div class="msg ${m.u?'u':'l'}">${esc(m.t)}</div>`).join('')}</div>
   <div class="qr">${QR.map(x=>`<button class="chip" data-q="${esc(x)}">${x}</button>`).join('')}</div>
-  <form class="send" id="sf"><input id="ci" placeholder="Écris à Lulu…" autocomplete="off"><button>➤</button></form>`;
+  <form class="send" id="sf"><input id="ci" placeholder="Écris à ${esc(MN())}…" autocomplete="off"><button>➤</button></form>`;
 }
 function say(txt){
   const M=model();chat.push({u:1,t:txt});chat.push({u:0,t:reply(txt,M)});render();
@@ -338,6 +357,7 @@ function bind(M){
       // si aujourd'hui était déjà coché : on retire demain et la suite, rien à faire
       save();render()});
     q('#logToday').onclick=()=>openDay(iso(M.t));
+    q('#mpet').onclick=()=>{const e=q('#mpet svg');e.style.animation='none';void e.getBoundingClientRect();e.style.animation='hop .5s';q('#bub').textContent=pick(CUTE)};
     q('#goChat').onclick=()=>{view='chat';render();scrollTo(0,0)};
     document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{logToday({mood:b.dataset.ci});render()});
   }
@@ -351,6 +371,8 @@ function bind(M){
     document.querySelectorAll('.d[data-d]').forEach(b=>b.onclick=()=>openDay(b.dataset.d));
   }
   if(view==='set'){
+    document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{S.skin=b.dataset.skin;save();render()});
+    q('#mn').onchange=e=>{S.mname=e.target.value.trim().slice(0,14);save();render()};
     q('#sc').onchange=e=>{S.cycle=Math.max(20,Math.min(45,+e.target.value||28));save();render()};
     q('#sp').onchange=e=>{S.plen=Math.max(2,Math.min(10,+e.target.value||5));save();render()};
     q('#reset').onclick=()=>{if(!resetArm){resetArm=true;render();return}
