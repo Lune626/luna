@@ -304,7 +304,7 @@ function lateText(M){
   if(concerned())return l>=5?`Tes règles ont ${l} jours de retard. Si tu as un doute, un test de grossesse peut t'aider. Ça peut aussi être autre chose (stress, voyage, fatigue…) 💜`:`Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive souvent : on attend encore un peu.`;
   return `Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive : stress, voyage, fatigue, changement de rythme… Si les retards se répètent, parles-en à un·e médecin.`;
 }
-const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Fleur'],['coeur','Cœur']];
+const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Lotus'],['coeur','Cœur']];
 const MN=()=>S.mname||'Lulu';
 const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Phase folliculaire','Ovulation','Phase lutéale (SPM)','Retard','Retard +5 j (si activé)'];
 const pvs=d=>d===0?{stain:0,lost:0,act:''}:d<=5?{stain:[.45,.8,1,.7,.5][d-1],lost:Math.min(d,4),act:'mens'}:{stain:0,lost:d===6?2:0,act:['fol','ov','lut','late','late'][d-6],test:d===10&&concerned()};
@@ -346,13 +346,15 @@ function mascot(m,skin,st){
   else if(skin==='serviette'){fy=64;fs=.78;sh=36;
     const wing=y=>`<rect x="42" y="${y+4}" width="40" height="18" rx="9" fill="#d6a3b8"/><rect x="42" y="${y}" width="40" height="18" rx="9" fill="url(#g_serv)" stroke="#f0b4c8" stroke-width="2.5"/>`;
     body=wing(24)+wing(88)+`<rect x="10" y="44" width="104" height="54" rx="27" fill="#d6a3b8"/><rect x="10" y="38" width="104" height="54" rx="27" fill="url(#g_serv)" stroke="#f0b4c8" stroke-width="3"/><rect x="20" y="48" width="84" height="34" rx="17" fill="url(#g_core)"/>${st.stain>0?(()=>{const rx=10+st.stain*40,ry=5+st.stain*14;return `<clipPath id="c_sv"><rect x="20" y="48" width="84" height="34" rx="17"/></clipPath><g clip-path="url(#c_sv)"><ellipse cx="62" cy="65" rx="${rx}" ry="${ry}" fill="url(#g_blood2)"/><ellipse cx="58" cy="${65-ry*.35}" rx="${rx*.45}" ry="${ry*.25}" fill="#ff9fb0" opacity=".35"/></g>`})():''}<rect x="22" y="42" width="78" height="6" rx="3" fill="#fff" opacity=".9"/>`}
-  else if(skin==='fleur'){fy=62;fs=.72;sh=34;
-    const all=[0,60,120,180,240,300].map(a=>[62+36*Math.cos(a*Math.PI/180),62+36*Math.sin(a*Math.PI/180)]);
-    const gone=[0,3,1,4].slice(0,Math.min(4,st.lost||0));
-    const pet=all.filter((_,i)=>!gone.includes(i));
-    const fall=gone.slice(0,3).map((_,i)=>{const x=[24,100,48][i],y=[112,114,117][i],r=[-25,30,10][i];return `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" transform="rotate(${r} ${x} ${y})" fill="url(#g_petal)"/>`}).join('');
-    body=fall+pet.map(([x,y])=>`<circle cx="${x}" cy="${y+3}" r="22" fill="#c6528a"/>`).join('')+pet.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="22" fill="url(#g_petal)"/>`).join('')+pet.map(([x,y])=>gl(x-6,y-9,8,4.5,-35)).join('')+
-      `<circle cx="62" cy="66" r="33" fill="#c98c1f"/><circle cx="62" cy="62" r="33" fill="url(#g_center)"/>`+gl(48,46,12,6,-35)}
+  else if(skin==='fleur'){fy=74;fs=.74;sh=40;
+    const P=(w,t,ang,fill)=>`<path d="M62 100C${62-w} 92 ${62-w} ${t+40} 62 ${t}C${62+w} ${t+40} ${62+w} 92 62 100z" transform="rotate(${ang} 62 100)" fill="${fill}" stroke="#d65c96" stroke-width="1.6"/>`;
+    const sides=[[-80,'a'],[80,'a'],[-56,'b'],[56,'b'],[-28,'c'],[28,'c']];
+    const gone=[0,1,2,3].slice(0,Math.min(4,st.lost||0));
+    const keep=sides.filter((_,i)=>!gone.includes(i));
+    const fall=gone.slice(0,3).map((_,i)=>{const x=[22,102,46][i],y=[112,113,118][i],r=[-25,30,10][i];return `<ellipse cx="${x}" cy="${y}" rx="11" ry="5.5" transform="rotate(${r} ${x} ${y})" fill="url(#g_petal)"/>`}).join('');
+    body=`<ellipse cx="62" cy="108" rx="50" ry="11" fill="#3d8a5a"/><ellipse cx="62" cy="105" rx="50" ry="11" fill="url(#g_leaf)"/><path d="M62 105L98 98" stroke="#3d8a5a" stroke-width="1.5" opacity=".5"/><path d="M40 108q6 3 12 0M76 110q6 3 12 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/>`+fall+
+      keep.map(([a,k])=>P(k==='a'?15:k==='b'?17:18,k==='a'?46:k==='b'?32:24,a,'url(#g_petal_b)')).join('')+
+      P(26,16,0,'url(#g_petal)')+gl(46,52,7,18,12)+`<circle cx="62" cy="22" r="2.4" fill="#fff" opacity=".8"/>`}
   else if(skin==='coeur'){fy=62;fs=.85;sh=26;
     const d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z";
     body=`<path d="${d}" fill="#8f1d3f" transform="translate(0 5)"/><path d="${d}" fill="url(#g_heart)"/>${bounce(70,100,16,6,'#ffa0b8')}<path d="M29 48q4-11 15-13" stroke="url(#gloss)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="2.6" fill="#fff" opacity=".7"/>`}
@@ -383,7 +385,9 @@ function mascot(m,skin,st){
   <linearGradient id="g_tpink" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3b7ca"/><stop offset=".4" stop-color="#ffd9e5"/><stop offset="1" stop-color="#eaa6bd"/></linearGradient>
   <linearGradient id="g_serv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fdf0f5"/><stop offset="1" stop-color="#ecd2dd"/></linearGradient>
   <linearGradient id="g_core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c4d5"/><stop offset=".5" stop-color="#ffe1ea"/><stop offset="1" stop-color="#ffeff4"/></linearGradient>
-  <radialGradient id="g_petal" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffd0e2"/><stop offset=".5" stop-color="#ff8fba"/><stop offset="1" stop-color="#e0568f"/></radialGradient>
+  <radialGradient id="g_petal_b" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#ffd9ea"/><stop offset=".55" stop-color="#f58fba"/><stop offset="1" stop-color="#d9609b"/></radialGradient>
+  <linearGradient id="g_leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e3a3"/><stop offset="1" stop-color="#4fae6e"/></linearGradient>
+  <radialGradient id="g_petal" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff5f9"/><stop offset=".5" stop-color="#ffb3d1"/><stop offset="1" stop-color="#ee7fb0"/></radialGradient>
   <radialGradient id="g_center" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffd35f"/><stop offset="1" stop-color="#e5a22a"/></radialGradient>
   <radialGradient id="g_heart" cx=".33" cy=".3" r=".85"><stop offset="0" stop-color="#ffb0c4"/><stop offset=".45" stop-color="#f0507a"/><stop offset="1" stop-color="#b8264d"/></radialGradient>
   <linearGradient id="g_blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8506e"/><stop offset="1" stop-color="#9c1a38"/></linearGradient>
@@ -429,7 +433,7 @@ function greet(M){
   else t=`Bonjour${nm()} ! Tu es en phase folliculaire, l'énergie remonte. Profites-en 🌸`;
   const AM={mens:'Je me serre contre ma bouillotte 🔥',fol:'Je saute partout, quelle énergie ! ✨',ov:'Des cœurs flottent autour de moi 💕',lut:'Je grignote du chocolat 🍫 en boudant sous mon petit nuage ☁️'};
   if(ST.act&&AM[ST.act])t+='\n'+AM[ST.act];
-  if(ST.stain>0){const sk=S.skin;if(sk==='tampon'||sk==='serviette')t+=`\nJe me suis un peu tachée 🩸 c'est normal, ça fait partie du jeu !`;else if(sk==='fleur'&&ST.lost)t+=`\nJe perds quelques pétales, mais ils repousseront 🌸`}
+  if(ST.stain>0){const sk=S.skin;if(sk==='tampon'||sk==='serviette')t+=`\nJe me suis un peu tachée 🩸 c'est normal, ça fait partie du jeu !`;else if(sk==='fleur'&&ST.lost)t+=`\nJe perds quelques pétales, mais ils repousseront 🪷`}
   if(st>=3)t+=`\n🔥 ${st} jours de suivi d'affilée, bravo !`;
   return t;
 }
