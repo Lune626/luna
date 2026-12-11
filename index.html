@@ -98,6 +98,11 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 .drip{animation:drip 1.8s ease-in infinite}.drip.d2{animation-delay:.9s}
 @keyframes drip{0%{opacity:0;transform:translateY(-4px)}20%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
 .cld{animation:wob 3s ease-in-out infinite}
+.tl{transform-origin:88px 100px;animation:tl 2.2s ease-in-out infinite}
+.a-fol .tl{animation-duration:.8s}.a-ov .tl{animation-duration:.6s}
+@keyframes tl{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
+.brt{transform-origin:62px 118px;animation:brt 3.4s ease-in-out infinite}
+@keyframes brt{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.975)}}
 @keyframes hop{30%{transform:translateY(-16px) scale(1.08)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
 .soft{background:#f3eefc;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.45}.soft button{margin-top:8px;background:none;color:var(--vio);font-weight:600;text-decoration:underline;padding:0}
 .fold{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;color:var(--ink);text-align:left;padding:0;font-size:16px}.chev{font-size:18px;color:var(--rose)}
@@ -304,7 +309,7 @@ function lateText(M){
   if(concerned())return l>=5?`Tes règles ont ${l} jours de retard. Si tu as un doute, un test de grossesse peut t'aider. Ça peut aussi être autre chose (stress, voyage, fatigue…) 💜`:`Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive souvent : on attend encore un peu.`;
   return `Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive : stress, voyage, fatigue, changement de rythme… Si les retards se répètent, parles-en à un·e médecin.`;
 }
-const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Lotus'],['coeur','Cœur']];
+const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Lotus'],['coeur','Cœur'],['panda','Panda roux']];
 const MN=()=>S.mname||'Lulu';
 const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Phase folliculaire','Ovulation','Phase lutéale (SPM)','Retard','Retard +5 j (si activé)'];
 const pvs=d=>d===0?{stain:0,lost:0,act:''}:d<=5?{stain:[.45,.8,1,.7,.5][d-1],lost:Math.min(d,4),act:'mens'}:{stain:0,lost:d===6?2:0,act:['fol','ov','lut','late','late'][d-6],test:d===10&&concerned()};
@@ -331,7 +336,7 @@ function mstate(M){
   return{stain,lost,act,test};
 }
 function mascot(m,skin,st){
-  st=st||ST;skin=skin||S.skin||'boule';let body='',fx=62,fy=60,fs=1,sh=26;
+  st=st||ST;skin=skin||S.skin||'boule';const act=st.act||'';let body='',fx=62,fy=60,fs=1,sh=26;
   const gl=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="url(#gloss)"/>`;
   const bounce=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity=".4" filter="url(#bl2)"/>`;
   if(skin==='goutte'){fy=84;fs=.92;sh=30;
@@ -356,16 +361,31 @@ function mascot(m,skin,st){
     const stam=[-30,-20,-10,0,10,20,30].map(a=>`<g transform="rotate(${a} 62 96)"><path d="M62 96V66" stroke="#f2c14e" stroke-width="1.2"/><circle cx="62" cy="65" r="2.3" fill="#f7d36b" stroke="#e6a92c" stroke-width=".6"/></g>`).join('');
     body=`<ellipse cx="62" cy="108" rx="54" ry="11" fill="#7fc08b"/><ellipse cx="62" cy="105" rx="54" ry="11" fill="url(#g_leaf)"/><path d="M62 105L8 102M62 105L116 102M62 105L22 112M62 105L102 112" stroke="#6fb07c" stroke-width=".9" opacity=".5"/><ellipse cx="62" cy="114" rx="58" ry="6" fill="none" stroke="#bfe6ee" stroke-width="1.2" opacity=".8"/>`+fall+
       back.map(r=>P(r[0],r[1],r[2],'g_lt_b')).join('')+stam+front.map(r=>P(r[0],r[1],r[2],'g_lt_f')).join('')+P(0,14,25,'g_lt_c')}
+  else if(skin==='panda'){
+    const ball=act==='mens';fx=62;fs=.8;fy=ball?66:56;sh=34;
+    const ear=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="url(#g_pd)"/><circle cx="${x}" cy="${y+1}" r="9" fill="#fff4e8"/><circle cx="${x}" cy="${y+2}" r="5.5" fill="#5a2f20"/>`;
+    const tailPath=ball?'M14 86C18 126 108 128 110 86':'M86 100C122 104 126 58 100 44';
+    const tail=`<path d="${tailPath}" stroke="#a8421a" stroke-width="23" stroke-linecap="round" fill="none"/><path d="${tailPath}" stroke="#e5772f" stroke-width="20" stroke-linecap="round" fill="none"/><path d="${tailPath}" stroke="#8f3a14" stroke-width="20" stroke-dasharray="5 10" fill="none" opacity=".5"/><path d="${tailPath}" stroke="#ffb878" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5" transform="translate(-3 -3)"/>`;
+    const muzzle=y=>`<ellipse cx="62" cy="${y}" rx="17" ry="12" fill="#fff9f0"/>`;
+    if(ball){
+      body=ear(34,30)+ear(90,30)+`<circle cx="62" cy="72" r="42" fill="#8f3a14"/><circle cx="62" cy="68" r="42" fill="url(#g_pd)"/><ellipse cx="36" cy="76" rx="11" ry="9" fill="#fff4e8"/><ellipse cx="88" cy="76" rx="11" ry="9" fill="#fff4e8"/>${muzzle(77)}<ellipse cx="62" cy="71" rx="4.4" ry="3.3" fill="#3a2a35"/><ellipse cx="60.8" cy="69.8" rx="1.5" ry=".9" fill="#fff" opacity=".7"/><ellipse cx="48" cy="102" rx="8" ry="6" fill="url(#g_pdk)"/><ellipse cx="76" cy="102" rx="8" ry="6" fill="url(#g_pdk)"/><g class="tl0">${tail}</g>`;
+    }else{
+      const arm=act==='fol'?`<ellipse cx="34" cy="92" rx="7" ry="13" transform="rotate(-30 34 92)" fill="url(#g_pdk)"/>`:`<ellipse cx="38" cy="98" rx="7" ry="12" transform="rotate(14 38 98)" fill="url(#g_pdk)"/>`;
+      body=`<g class="tl">${tail}</g>`+ear(32,30)+ear(92,30)+
+       `<ellipse cx="62" cy="102" rx="36" ry="24" fill="#8f3a14"/><ellipse cx="62" cy="98" rx="36" ry="24" fill="url(#g_pd)"/><ellipse cx="62" cy="104" rx="21" ry="14" fill="url(#g_pdk)"/><ellipse cx="44" cy="115" rx="12" ry="7" fill="url(#g_pdk)"/><ellipse cx="80" cy="115" rx="12" ry="7" fill="url(#g_pdk)"/>`+arm+`<ellipse cx="86" cy="98" rx="7" ry="12" transform="rotate(-14 86 98)" fill="url(#g_pdk)"/>`+
+       `<ellipse cx="62" cy="63" rx="38" ry="32" fill="#8f3a14"/><ellipse cx="62" cy="59" rx="38" ry="32" fill="url(#g_pd)"/><ellipse cx="33" cy="68" rx="12" ry="10" fill="#fff4e8"/><ellipse cx="91" cy="68" rx="12" ry="10" fill="#fff4e8"/>${muzzle(68)}<path d="M47 60q-4 8-2 15M77 60q4 8 2 15" stroke="#8a3f22" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><ellipse cx="51" cy="40" rx="4.5" ry="2.8" transform="rotate(-20 51 40)" fill="#fff4e8"/><ellipse cx="73" cy="40" rx="4.5" ry="2.8" transform="rotate(20 73 40)" fill="#fff4e8"/><ellipse cx="62" cy="62" rx="4.4" ry="3.3" fill="#3a2a35"/><ellipse cx="60.8" cy="60.8" rx="1.5" ry=".9" fill="#fff" opacity=".7"/>`+gl(44,40,12,6,-30);
+    }
+    body=`<g class="${ball?'brt':''}">${body}</g>`}
   else if(skin==='coeur'){fy=62;fs=.85;sh=26;
     const d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z";
     body=`<path d="${d}" fill="#8f1d3f" transform="translate(0 5)"/><path d="${d}" fill="url(#g_heart)"/>${bounce(70,100,16,6,'#ffa0b8')}<path d="M29 48q4-11 15-13" stroke="url(#gloss)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="2.6" fill="#fff" opacity=".7"/>`}
   else{ // boule
     body=`<path d="M62 4a15 15 0 1 0 8 27 12 12 0 1 1-8-27z" fill="url(#g_vio)"/><path d="M56 9a10 10 0 0 0-3 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/><circle cx="62" cy="74" r="44" fill="#a02a55"/><circle cx="62" cy="68" r="44" fill="url(#g_boule)"/>${bounce(78,104,22,7,'#ffc0d4')}${gl(42,44,16,9,-35)}`}
-  const act=st.act||'';let pre='',post='',fm=m;
+  let pre='',post='',fm=m;
   const star=(x,y,d)=>`<path class="tw" style="animation-delay:${d}s" d="M${x} ${y-6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#ffc94d"/>`;
   if(act==='mens'){
-    if(skin==='lune')fm='sleepy';
-    post+=`<g><rect x="72" y="88" width="42" height="28" rx="12" fill="url(#g_bt)" stroke="#d96b3f" stroke-width="2"/><rect x="100" y="80" width="11" height="10" rx="3" fill="#b8532f"/><path d="M82 94v16M92 94v16M102 96v14" stroke="#fff" stroke-width="2.4" opacity=".45" stroke-linecap="round"/><path d="M78 95q4-4 10-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"/></g><path class="stm" d="M92 76q-5-6 0-11t0-9" stroke="#d3b6c4" stroke-width="3" fill="none" stroke-linecap="round"/><path class="stm s2" d="M106 74q-5-6 0-11t0-9" stroke="#d3b6c4" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if(skin==='lune'||skin==='panda')fm='sleepy';
+    if(skin!=='panda')post+=`<g><rect x="72" y="88" width="42" height="28" rx="12" fill="url(#g_bt)" stroke="#d96b3f" stroke-width="2"/><rect x="100" y="80" width="11" height="10" rx="3" fill="#b8532f"/><path d="M82 94v16M92 94v16M102 96v14" stroke="#fff" stroke-width="2.4" opacity=".45" stroke-linecap="round"/><path d="M78 95q4-4 10-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"/></g><path class="stm" d="M92 76q-5-6 0-11t0-9" stroke="#d3b6c4" stroke-width="3" fill="none" stroke-linecap="round"/><path class="stm s2" d="M106 74q-5-6 0-11t0-9" stroke="#d3b6c4" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     if(skin==='lune')post+=`<path d="M20 46Q26 8 66 8Q104 8 108 42Q64 24 20 46z" fill="url(#g_vio)"/><path d="M18 48Q64 26 110 44" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><text class="zz" x="92" y="20" font-size="13" font-weight="700" fill="#7c5cbf">z</text><text class="zz z2" x="102" y="10" font-size="10" font-weight="700" fill="#9b82e0">z</text>`;
     if(skin==='goutte')post+=`<circle class="drip" cx="40" cy="116" r="4" fill="#e0344f"/><circle class="drip d2" cx="90" cy="112" r="3.2" fill="#e0344f"/>`;
     if(skin==='coeur')post+=`<g transform="rotate(-35 84 40)"><rect x="70" y="34" width="28" height="12" rx="6" fill="#ffd9b0" stroke="#e8b27a" stroke-width="1.5"/><circle cx="80" cy="40" r="1.1" fill="#e8b27a"/><circle cx="84" cy="40" r="1.1" fill="#e8b27a"/><circle cx="88" cy="40" r="1.1" fill="#e8b27a"/></g>`;
@@ -375,6 +395,11 @@ function mascot(m,skin,st){
     post+=[[12,50,0],[108,42,.7],[104,86,1.4],[20,90,2]].map(([x,y,d])=>`<text class="hrt" style="animation-delay:${d}s" x="${x}" y="${y}" font-size="15" fill="#ff5c8a">♥</text>`).join('')}
   if(act==='lut')post+=`<g><rect x="74" y="92" width="36" height="22" rx="4" fill="#6b3b2a" stroke="#4a2619" stroke-width="1.5"/><path d="M86 92v22M98 92v22M74 103h36" stroke="#8a5540" stroke-width="1.6"/><path d="M110 92l-8 0 8 8z" fill="#fff7f9"/><rect x="76" y="94" width="10" height="3" rx="1.5" fill="#fff" opacity=".35"/></g><g class="cld"><path d="M8 26a9 9 0 0 1 14-8 11 11 0 0 1 20 3 8 8 0 0 1-2 15H14a8 8 0 0 1-6-10z" fill="#c9bfd6" stroke="#a79bb8" stroke-width="1.5"/><path class="drip" d="M18 44v5M28 44v5M38 44v5" stroke="#8aa4d6" stroke-width="2" stroke-linecap="round"/></g>`;
   if(st.test)post+=`<g transform="rotate(-22 98 92)"><rect x="87" y="56" width="22" height="64" rx="9" fill="#fff" stroke="#8f9bc4" stroke-width="2"/><rect x="85.5" y="50" width="25" height="17" rx="7" fill="#b9a3f0" stroke="#8d74d6" stroke-width="2"/><rect x="90" y="73" width="14" height="26" rx="7" fill="#f2f5ff" stroke="#c5cdea" stroke-width="1.6"/><rect x="92" y="79" width="10" height="2.6" rx="1.3" fill="#e8749a"/><text x="93.2" y="94" font-size="10" font-weight="800" fill="#8d74d6">?</text><path d="M91 108h12M91 112h12" stroke="#c5cdea" stroke-width="2" stroke-linecap="round"/></g>`;
+  if(skin==='panda'){
+    if(act==='mens')post+=`<text class="zz" x="96" y="24" font-size="13" font-weight="700" fill="#7c5cbf">z</text><text class="zz z2" x="106" y="12" font-size="10" font-weight="700" fill="#9b82e0">z</text>`;
+    if(act==='fol')post+=`<g><path d="M16 120V44" stroke="#6fb663" stroke-width="7" stroke-linecap="round"/><path d="M12.5 102h7M12.5 78h7M12.5 58h7" stroke="#4a9647" stroke-width="2"/><ellipse cx="6" cy="46" rx="10" ry="4" transform="rotate(-28 6 46)" fill="#8fd17f"/><ellipse cx="26" cy="38" rx="11" ry="4.3" transform="rotate(25 26 38)" fill="#a5dd92"/><circle cx="20" cy="86" r="6.5" fill="#5a2f20"/></g>`;
+    if(act==='ov')post+=`<g transform="translate(24 22)">${[0,72,144,216,288].map(a=>`<circle cx="${(4.6*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(4.6*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3.5" fill="#ff9ec0"/>`).join('')}<circle r="2.4" fill="#ffd36b"/></g>`;
+  }
   if(act==='late')post+=`<circle cx="100" cy="24" r="15" fill="#fff" stroke="#b9a3f0" stroke-width="2"/><text class="tw" x="94" y="32" font-size="22" font-weight="800" fill="#7c5cbf">?</text>`;
   return `<div class="m3d"><svg viewBox="0 0 124 124" class="a-${act}" aria-label="${esc(MN())}"><defs>
   <filter id="bl1"><feGaussianBlur stdDeviation="1.2"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl3"><feGaussianBlur stdDeviation="3.5"/></filter>
@@ -396,6 +421,8 @@ function mascot(m,skin,st){
   <radialGradient id="g_heart" cx=".33" cy=".3" r=".85"><stop offset="0" stop-color="#ffb0c4"/><stop offset=".45" stop-color="#f0507a"/><stop offset="1" stop-color="#b8264d"/></radialGradient>
   <linearGradient id="g_blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8506e"/><stop offset="1" stop-color="#9c1a38"/></linearGradient>
   <radialGradient id="g_blood2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a81d3d"/><stop offset=".65" stop-color="#d93b5c"/><stop offset="1" stop-color="#d93b5c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g_pd" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#ffb878"/><stop offset=".5" stop-color="#e5772f"/><stop offset="1" stop-color="#b34a1c"/></radialGradient>
+  <radialGradient id="g_pdk" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#8a5240"/><stop offset="1" stop-color="#4a2519"/></radialGradient>
   <linearGradient id="g_bt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc08a"/><stop offset="1" stop-color="#f0834f"/></linearGradient>
   <radialGradient id="g_glow" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ffd1e0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd1e0" stop-opacity="0"/></radialGradient>
   <linearGradient id="g_vio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8a2f5"/><stop offset="1" stop-color="#6644b0"/></linearGradient></defs>
