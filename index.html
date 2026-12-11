@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Luna – Suivi du cycle</title>
-<meta name="claude:search" content="Application de suivi du cycle menstruel : calendrier, prévision des prochaines règles et de la fenêtre fertile, journal des symptômes et de l'humeur, conseils selon la phase du cycle. Design doux rose et violet, utilisable sur mobile. Similaire à Clue ou Flo. Les données restent dans le navigateur.">
+<meta name="claude:search" content="Application de suivi du cycle menstruel avec une petite mascotte qui discute et fait un suivi quotidien : calendrier, prévision des prochaines règles et de la fenêtre fertile, journal des symptômes et de l'humeur, conseils selon la phase du cycle. Design doux rose et violet, utilisable sur mobile. Similaire à Clue ou Flo. Les données restent dans le navigateur.">
 <style>
 :root{--bg:#fff7f9;--card:#fff;--ink:#3a2a35;--mut:#8a7681;--rose:#e0507a;--rose2:#fbd5e0;--vio:#7c5cbf;--teal:#2aa198;--line:#f1dfe6;--r:18px}
 *{box-sizing:border-box;margin:0}
@@ -64,6 +64,20 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 .set{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
 .note{font-size:12px;color:var(--mut);line-height:1.5;margin-top:14px}
 .hist div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+
+.mas{display:flex;gap:12px;align-items:center}
+.mas svg{width:84px;height:84px;flex:none;animation:fl 3.2s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-5px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bub{background:var(--bg);border-radius:6px 16px 16px 16px;padding:11px 14px;font-size:14.5px;line-height:1.45;flex:1}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.msg{max-width:84%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.45;white-space:pre-wrap}
+.msg.l{background:#fff;border-radius:6px 16px 16px 16px;box-shadow:0 1px 6px #e0507a14;align-self:flex-start}
+.msg.u{background:var(--rose);color:#fff;border-radius:16px 6px 16px 16px;align-self:flex-end}
+.qr{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.qr .chip{white-space:nowrap;background:#fff}
+.send{display:flex;gap:8px}.send input{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;min-width:0}
+.send button{background:var(--rose);color:#fff;border-radius:14px;padding:0 18px;font-size:18px}
 </style>
 </head>
 <body>
@@ -138,11 +152,11 @@ const FLOW=['Léger','Moyen','Abondant'];
 let view='home',cm=new Date(today().getFullYear(),today().getMonth(),1,12),sel=null,resetArm=false;
 const $=id=>document.getElementById(id);
 function render(){
-  $('nav').innerHTML=[['home','🌸','Aujourd\'hui'],['cal','📅','Calendrier'],['tips','💡','Conseils'],['set','⚙️','Réglages']]
+  $('nav').innerHTML=[['home','🌸','Aujourd\'hui'],['chat','🌙','Lulu'],['cal','📅','Calendrier'],['tips','💡','Conseils'],['set','⚙️','Réglages']]
    .map(([k,i,t])=>`<button class="${view===k?'on':''}" data-v="${k}"><i>${i}</i>${t}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
   const M=model();
-  $('app').innerHTML=({home,cal,tips,set})[view](M);
+  $('app').innerHTML=({home,chat:chatV,cal,tips,set})[view](M);
   bind(M);
 }
 function home(M){
@@ -167,7 +181,7 @@ function home(M){
     <div class="stat"><b>${M.plen} j</b><span>Durée des règles</span></div>
     <div class="stat"><b>${M.P.length}</b><span>Cycles suivis</span></div></div>
     ${M.next?`<p class="sub" style="margin-top:12px">🥚 Ovulation estimée : <b>${fmt(M.next.ov)}</b><br>🌿 Fenêtre fertile : ${fmt(M.next.fs)} → ${fmt(M.next.fe)}</p>`:''}</div>`:'';
-  return head+ring+btn+`<button class="btn vio" id="logToday">✍️ Noter mes symptômes du jour</button>`+stats+
+  return head+mascotCard(M)+ring+btn+`<button class="btn vio" id="logToday">✍️ Noter mes symptômes du jour</button>`+stats+
    (M.P.length?`<div class="card"><h2>Historique</h2><div class="hist">${M.P.slice().reverse().slice(0,6).map((p,i,a)=>{
      const n=M.P.indexOf(p),prev=M.P[n-1];
      return `<div><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})}</span><span class="sub">${diff(p.end,p.start)+1} j de règles${prev?' · cycle '+diff(p.start,prev.start)+' j':''}</span></div>`}).join('')}</div></div>`:'')+
@@ -210,6 +224,105 @@ function set(M){
    <button class="btn alt" id="reset">${resetArm?'⚠️ Touche encore pour tout effacer':'Effacer toutes mes données'}</button></div>`;
 }
 
+// ---------- mascotte Lulu ----------
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mascot(m){
+  const eyes=m==='sleepy'?'<path d="M44 58q6 5 12 0M68 58q6 5 12 0" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>'
+   :m==='love'?'<text x="43" y="64" font-size="17" fill="#e0507a">♥</text><text x="67" y="64" font-size="17" fill="#e0507a">♥</text>'
+   :'<ellipse class="eye" cx="50" cy="57" rx="4.5" ry="6" fill="#3a2a35"/><ellipse class="eye" cx="74" cy="57" rx="4.5" ry="6" fill="#3a2a35"/><circle cx="51.5" cy="54.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="54.5" r="1.6" fill="#fff"/>';
+  const mouth=m==='care'?'M54 76q8 5 16 0':m==='sleepy'?'M58 77q4 4 8 0':'M50 73q12 13 24 0';
+  return `<svg viewBox="0 0 124 124" aria-label="Lulu"><defs><radialGradient id="lg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffc2d4"/><stop offset="1" stop-color="#f0678f"/></radialGradient></defs>
+  <ellipse cx="62" cy="116" rx="26" ry="5" fill="#0001"/>
+  <path d="M62 8a14 14 0 1 0 8 25 11 11 0 1 1-8-25z" fill="#7c5cbf"/>
+  <circle cx="62" cy="68" r="44" fill="url(#lg)"/>
+  <circle cx="36" cy="72" r="7" fill="#ff8fb0" opacity=".6"/><circle cx="88" cy="72" r="7" fill="#ff8fb0" opacity=".6"/>
+  ${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+function logToday(patch){
+  const k=iso(today()),L=S.logs[k]||{};
+  if(patch.sym){L.sym=L.sym||[];if(!L.sym.includes(patch.sym))L.sym.push(patch.sym)}
+  if(patch.mood)L.mood=patch.mood;
+  S.logs[k]=L;save();
+}
+function streak(){
+  let d=today(),n=0;const has=x=>S.days[iso(x)]||S.logs[iso(x)];
+  if(!has(d))d=add(d,-1);
+  while(has(d)){n++;d=add(d,-1)}return n;
+}
+function topSym(){
+  const c={};for(let i=0;i<30;i++){const L=S.logs[iso(add(today(),-i))];(L?.sym||[]).forEach(x=>c[x]=(c[x]||0)+1)}
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3);
+}
+const nm=()=>S.name?', '+S.name:'';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function summary(M){
+  const st=streak(),ts=topSym();let w=0;for(let i=0;i<7;i++){const x=add(M.t,-i);if(S.logs[iso(x)]||S.days[iso(x)])w++}
+  let t=`📊 Ton suivi\n• ${w} jour${w>1?'s':''} noté${w>1?'s':''} cette semaine\n• Série en cours : ${st} jour${st>1?'s':''}${st>=3?' 🔥':''}`;
+  t+=ts.length?`\n• Symptômes fréquents (30 j) : ${ts.map(x=>x[0]+' ×'+x[1]).join(', ')}`:`\n• Pas encore de symptômes notés`;
+  if(M.P.length)t+=`\n• ${M.P.length} cycle${M.P.length>1?'s':''} suivi${M.P.length>1?'s':''}, durée moyenne ${M.cyc} j`;
+  return t;
+}
+function greet(M){
+  const ph=phase(M),st=streak(),dn=M.next?diff(M.next.start,M.t):null;let t;
+  if(!M.last)t=`Coucou${nm()} ! Je suis Lulu 🌙 Dis-moi quand ont commencé tes dernières règles, je m'occupe du reste.`;
+  else if(ph.k==='late')t=`Hum${nm()}, tes règles ont du retard. Pas de panique, ça arrive. Si tu as un doute, un test de grossesse peut aider.`;
+  else if(ph.k==='mens')t=`Jour ${M.day} de tes règles${nm()}. Bouillotte, eau chaude et repos : prends soin de toi 💧`;
+  else if(dn!==null&&dn>=0&&dn<=3)t=`Tes règles arrivent ${dn===0?"aujourd'hui":'dans '+dn+' jour'+(dn>1?'s':'')}${nm()} ! Pense à avoir tes protections sous la main.`;
+  else if(ph.k==='ov')t=`C'est la période d'ovulation estimée${nm()}. Beaucoup de femmes se sentent pleines d'énergie ✨`;
+  else if(ph.k==='lut')t=`Phase lutéale${nm()} : si tu te sens plus sensible ou fatiguée, c'est normal. Sois douce avec toi 💜`;
+  else t=`Bonjour${nm()} ! Tu es en phase folliculaire, l'énergie remonte. Profites-en 🌸`;
+  if(st>=3)t+=`\n🔥 ${st} jours de suivi d'affilée, bravo !`;
+  return t;
+}
+function lulMood(M){const ph=phase(M);if(!ph)return'happy';if(ph.k==='mens'||ph.k==='lut'||ph.k==='late')return'care';if(ph.k==='ov')return'love';return'happy'}
+function mascotCard(M){
+  const L=S.logs[iso(M.t)]||{};
+  const ci=L.mood?'':`<div class="lab" style="margin:12px 0 6px">Comment te sens-tu aujourd'hui ?</div><div class="chips">${MOOD.map(x=>`<button class="chip m" data-ci="${x}">${x}</button>`).join('')}</div>`;
+  return `<div class="card"><div class="mas">${mascot(lulMood(M))}<div class="bub">${esc(greet(M))}</div></div>${ci}
+   <button class="btn alt" id="goChat" style="margin-top:12px">💬 Parler à Lulu</button></div>`;
+}
+
+// ---------- chat ----------
+let chat=[],awaitName=false;
+const QR=['Comment je me sens','J\'ai mal au ventre','Mes prévisions','Mon suivi','Un conseil','Je suis fatiguée'];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const SYMK=[[/crampe|ventre|douleur|mal au bas/,'Crampes'],[/tete|migraine/,'Maux de tête'],[/ballon/,'Ballonnements'],[/fatigu|epuis|creve/,'Fatigue'],[/seins/,'Seins sensibles'],[/acne|bouton/,'Acné'],[/\bdos\b|lombaire/,'Mal de dos'],[/nause|vomi/,'Nausées'],[/sucr|chocolat|grignot/,'Envies sucrées'],[/insomn|dormir|sommeil/,'Insomnie']];
+const MOODK=[[/triste|deprim|pleur|cafard/,'😢 Triste'],[/anxi|stress|angoiss/,'😰 Anxieuse'],[/irrit|enerv|colere|agac/,'😠 Irritable'],[/calme|serein|zen/,'😌 Calme'],[/amoureu|love/,'🥰 Amoureuse'],[/\bbien\b|content|heureu|super|genial|en forme/,'😊 Bien']];
+const SYMADV={'Crampes':"Une bouillotte sur le ventre, une boisson chaude et des étirements doux aident souvent. Si la douleur t'empêche de vivre normalement, parles-en à un·e médecin.",'Maux de tête':"Hydrate-toi, repose-toi au calme. Les maux de tête liés aux hormones sont fréquents juste avant les règles.",'Ballonnements':"Réduis le sel et les boissons gazeuses, bois de l'eau et marche un peu.",'Fatigue':"Les hormones fatiguent, surtout en phase lutéale et pendant les règles. Dors un peu plus et mange du fer (lentilles, épinards).",'Seins sensibles':"C'est très courant avant les règles. Un soutien-gorge confortable et moins de caféine peuvent aider.",'Acné':"Les poussées sont liées aux hormones. Nettoie ta peau avec douceur, sans frotter.",'Mal de dos':"De la chaleur et des étirements doux du bas du dos font du bien.",'Nausées':"Mange de petites quantités, bois du thé au gingembre. Si ça dure, consulte.",'Envies sucrées':"Normal ! Un carré de chocolat noir, c'est très bien 🍫 (riche en magnésium).",'Insomnie':"Évite les écrans le soir, garde une température fraîche dans la chambre."};
+function reply(txt,M){
+  if(awaitName){awaitName=false;S.name=txt.trim().slice(0,20);save();return `Enchantée ${esc(S.name)} ! 💜 Je suis là pour t'écouter et suivre ton cycle.`}
+  const t=norm(txt),out=[];
+  for(const[r,k]of SYMK)if(r.test(t)){logToday({sym:k});out.push(`Je note « ${k} » pour aujourd'hui. ${SYMADV[k]}`);break}
+  for(const[r,k]of MOODK)if(r.test(t)){logToday({mood:k});out.push(`Merci de me le dire. J'ai noté ton humeur : ${k}.${/triste|anxi/i.test(k)?" Je suis là. Respire profondément, une pause ou parler à quelqu'un de proche peut aider 💜":" Ça fait plaisir ✨"}`);break}
+  if(/comment je me sens|humeur/.test(t)&&!out.length)out.push("Dis-moi : tu te sens plutôt bien, calme, triste, irritable, anxieuse ou amoureuse ? Ou écris un symptôme (crampes, fatigue…).");
+  if(/prevision|prochain|quand|regles/.test(t)&&!/comment/.test(t)){
+    if(!M.last)out.push("Je n'ai pas encore tes règles. Touche « Mes règles ont commencé » sur l'accueil ou un jour du calendrier.");
+    else{const dn=diff(M.next.start,M.t);out.push(`Prochaines règles prévues le ${fmt(M.next.start)} (${dn>0?'dans '+dn+' j':dn===0?"aujourd'hui":'retard de '+(-dn)+' j'}).\nCycle moyen : ${M.cyc} j${M.auto?'':' (réglage, je m’affinerai avec tes cycles)'}.`)}}
+  if(/fertile|ovul|bebe|enceinte|grossesse|retard/.test(t)){
+    if(/retard|enceinte|grossesse/.test(t))out.push("Un retard peut venir du stress, d'un voyage ou d'une grossesse. En cas de doute, fais un test (fiable dès le jour du retard) et parles-en à un·e professionnel·le de santé.");
+    else if(M.next)out.push(`Ovulation estimée : ${fmt(M.next.ov)}. Fenêtre fertile : ${fmt(M.next.fs)} → ${fmt(M.next.fe)}.\n⚠️ Ce sont des estimations : ne m'utilise pas comme contraception.`)}
+  if(/suivi|bilan|resume|stat/.test(t))out.push(summary(M));
+  if(/conseil|astuce/.test(t)){const ph=phase(M);out.push(pick(TIPS[ph?ph.k:'none']))}
+  if(/medecin|urgence|saignement|abondant|caillot|fievre/.test(t))out.push("Consulte un·e médecin si : règles très abondantes (protection saturée en 1 à 2 h), caillots volumineux, douleurs insupportables, saignements entre les règles. Fièvre ou malaise avec un tampon : retire-le et va aux urgences.");
+  if(/merci/.test(t))out.push(pick(["Avec plaisir 💜","De rien, je suis là !","Toujours là pour toi 🌙"]));
+  if(/^(bonjour|salut|coucou|hello|hey)/.test(t))out.push(greet(M));
+  if(/qui es|ton nom|t'appelles/.test(t))out.push("Je suis Lulu, la mascotte de Luna 🌙 Je ne suis pas médecin : je suis un petit programme qui t'aide à suivre ton cycle.");
+  if(/appelle|prenom/.test(t)&&/moi/.test(t)){awaitName=true;out.push("Avec plaisir ! Comment veux-tu que je t'appelle ?")}
+  if(!out.length)out.push("Je ne suis pas sûre de comprendre 🙈 Je réponds surtout sur : tes symptômes, ton humeur, tes prévisions, ton suivi, des conseils. Essaie un des boutons !");
+  return out.join('\n\n');
+}
+function chatV(M){
+  if(!chat.length){chat.push({u:0,t:greet(M)});if(!S.name){chat.push({u:0,t:"Au fait, comment veux-tu que je t'appelle ?"});awaitName=true}}
+  return `<div class="mas" style="margin-top:4px">${mascot(lulMood(M))}<div><h1>Lulu</h1><p class="sub">Ta compagne de cycle · réponses automatiques</p></div></div>
+  <div class="chat" id="chat">${chat.map(m=>`<div class="msg ${m.u?'u':'l'}">${esc(m.t)}</div>`).join('')}</div>
+  <div class="qr">${QR.map(x=>`<button class="chip" data-q="${esc(x)}">${x}</button>`).join('')}</div>
+  <form class="send" id="sf"><input id="ci" placeholder="Écris à Lulu…" autocomplete="off"><button>➤</button></form>`;
+}
+function say(txt){
+  const M=model();chat.push({u:1,t:txt});chat.push({u:0,t:reply(txt,M)});render();
+  setTimeout(()=>{scrollTo(0,document.body.scrollHeight);const i=document.getElementById('ci');i&&i.focus({preventScroll:true})},30);
+}
+
 // ---------- interactions ----------
 function bind(M){
   const q=s=>document.querySelector(s);
@@ -225,6 +338,12 @@ function bind(M){
       // si aujourd'hui était déjà coché : on retire demain et la suite, rien à faire
       save();render()});
     q('#logToday').onclick=()=>openDay(iso(M.t));
+    q('#goChat').onclick=()=>{view='chat';render();scrollTo(0,0)};
+    document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{logToday({mood:b.dataset.ci});render()});
+  }
+  if(view==='chat'){
+    document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>say(b.dataset.q));
+    q('#sf').onsubmit=e=>{e.preventDefault();const v=q('#ci').value.trim();if(v)say(v)};
   }
   if(view==='cal'){
     q('#prev').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1,12);render()};
