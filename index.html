@@ -66,11 +66,13 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 .hist div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 .mas{display:flex;gap:12px;align-items:center}
-.mas svg{width:84px;height:84px;flex:none;animation:fl 3.2s ease-in-out infinite}
+.m3d{width:84px;height:84px;flex:none;transform:perspective(260px) rotateY(calc(var(--ry,0)*18deg)) rotateX(calc(var(--rx,0)*-18deg));transition:transform .12s linear}
+.m3d svg{width:100%;height:100%;display:block;overflow:visible;animation:fl 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 5px #7c1d4d26)}
+#mpet{display:block;flex:none}
 @keyframes hop{30%{transform:translateY(-16px) scale(1.08)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .sk{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 4px;font-size:12px;color:var(--ink)}
-.sk svg{width:64px;height:64px;display:block;margin:0 auto 2px}
+.sk .m3d{width:64px;height:64px;margin:0 auto 2px}.sk .m3d svg{animation:none}
 .sk.on{border-color:var(--rose);background:#fff;font-weight:700}
 @keyframes fl{50%{transform:translateY(-5px)}}
 .eye{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
@@ -241,20 +243,48 @@ function face(m){
    :m==='love'?'<text x="-20" y="5" font-size="17" fill="#e0507a">♥</text><text x="3" y="5" font-size="17" fill="#e0507a">♥</text>'
    :'<ellipse class="eye" cx="-12" cy="-2" rx="4.5" ry="6" fill="#3a2a35"/><ellipse class="eye" cx="12" cy="-2" rx="4.5" ry="6" fill="#3a2a35"/><circle cx="-10.5" cy="-4.5" r="1.7" fill="#fff"/><circle cx="13.5" cy="-4.5" r="1.7" fill="#fff"/>';
   const mouth=m==='care'?'M-8 15q8 5 16 0':m==='sleepy'?'M-4 16q4 4 8 0':'M-12 12q12 13 24 0';
-  return `<circle cx="-26" cy="10" r="6.5" fill="#ff8fb0" opacity=".55"/><circle cx="26" cy="10" r="6.5" fill="#ff8fb0" opacity=".55"/>${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return `<circle cx="-26" cy="10" r="7" fill="#ff7fa6" opacity=".6" filter="url(#bl1)"/><circle cx="26" cy="10" r="7" fill="#ff7fa6" opacity=".6" filter="url(#bl1)"/>${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 }
 function mascot(m,skin){
-  skin=skin||S.skin||'boule';let body='',fx=62,fy=60,fs=1;
-  if(skin==='goutte'){fy=84;fs=.92;body=`<path d="M62 8C62 8 20 56 20 84a42 42 0 0 0 84 0C104 56 62 8 62 8z" fill="url(#gg)"/><path d="M40 78q0-14 10-28" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>`}
-  else if(skin==='lune'){fy=66;body=`<circle cx="62" cy="64" r="46" fill="#ffe9a8"/><circle cx="90" cy="38" r="7" fill="#f5d675"/><circle cx="32" cy="86" r="8" fill="#f5d675"/><circle cx="92" cy="92" r="5" fill="#f5d675"/><path d="M104 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#7c5cbf"/><path d="M16 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#b9a3f0"/>`}
-  else if(skin==='tampon'){fy=48;fs=.8;body=`<rect x="38" y="12" width="48" height="82" rx="24" fill="#fff" stroke="#f4a9c0" stroke-width="3.5"/><path d="M44 80h36" stroke="#f4a9c0" stroke-width="3" opacity=".6"/><rect x="38" y="76" width="48" height="18" rx="9" fill="#ffd3e0"/><path d="M62 94q-9 8 0 14t0 12" stroke="#f4a9c0" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="62" cy="120" r="3" fill="#f4a9c0"/>`}
-  else if(skin==='serviette'){fy=64;fs=.78;body=`<rect x="42" y="24" width="40" height="18" rx="9" fill="#ffd3e0" stroke="#f4a9c0" stroke-width="3"/><rect x="42" y="88" width="40" height="18" rx="9" fill="#ffd3e0" stroke="#f4a9c0" stroke-width="3"/><rect x="10" y="38" width="104" height="54" rx="27" fill="#fff" stroke="#f4a9c0" stroke-width="3.5"/><rect x="20" y="48" width="84" height="34" rx="17" fill="#ffe6ee"/>`}
-  else if(skin==='fleur'){fy=62;fs=.72;body=[0,60,120,180,240,300].map(a=>`<circle cx="${62+36*Math.cos(a*Math.PI/180)}" cy="${62+36*Math.sin(a*Math.PI/180)}" r="22" fill="#ff9ec0"/>`).join('')+`<circle cx="62" cy="62" r="33" fill="#ffd36b"/>`}
-  else if(skin==='coeur'){fy=62;fs=.85;body=`<path d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z" fill="url(#hg)"/><path d="M30 48q4-10 14-12" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>`}
-  else body=`<path d="M62 8a14 14 0 1 0 8 25 11 11 0 1 1-8-25z" fill="#7c5cbf"/><circle cx="62" cy="68" r="44" fill="url(#lg)"/>`;
-  if(skin==='boule'){fy=60}
-  return `<svg viewBox="0 0 124 124" aria-label="${esc(MN())}"><defs><radialGradient id="lg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffc2d4"/><stop offset="1" stop-color="#f0678f"/></radialGradient><radialGradient id="gg" cx=".35" cy=".35"><stop offset="0" stop-color="#ff8a9b"/><stop offset="1" stop-color="#e0344f"/></radialGradient><radialGradient id="hg" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9ab4"/><stop offset="1" stop-color="#e8456f"/></radialGradient></defs>
-  <ellipse cx="62" cy="118" rx="26" ry="4.5" fill="#0001"/>${body}<g transform="translate(${fx} ${fy}) scale(${fs})">${face(m)}</g></svg>`;
+  skin=skin||S.skin||'boule';let body='',fx=62,fy=60,fs=1,sh=26;
+  const gl=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="url(#gloss)"/>`;
+  const bounce=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity=".4" filter="url(#bl2)"/>`;
+  if(skin==='goutte'){fy=84;fs=.92;sh=30;
+    const d="M62 8C62 8 20 56 20 84a42 42 0 0 0 84 0C104 56 62 8 62 8z";
+    body=`<path d="${d}" fill="#9c1a33" transform="translate(0 5)"/><path d="${d}" fill="url(#g_goutte)"/>${bounce(76,108,20,7,'#ffa0b0')}<path d="M38 82q-1-16 9-30" stroke="url(#gloss)" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="36" cy="94" r="3.2" fill="#fff" opacity=".75"/>`}
+  else if(skin==='lune'){fy=66;
+    body=`<circle cx="62" cy="69" r="46" fill="#c99a3c"/><circle cx="62" cy="64" r="46" fill="url(#g_lune)"/>`+
+     [[90,38,7],[32,88,8],[92,92,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e2b552"/><circle cx="${x-1}" cy="${y-1.5}" r="${r-1.5}" fill="#efc967" opacity=".9"/><path d="M${x-r+1} ${y+2}a${r} ${r} 0 0 0 ${r*1.7} ${r*.6}" stroke="#fff6cc" stroke-width="1.6" fill="none" opacity=".7"/>`).join('')+
+     gl(40,40,17,9,-35)+bounce(78,104,20,6,'#ffe9a8')+`<path d="M104 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="url(#g_vio)"/><path d="M16 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#b9a3f0"/>`}
+  else if(skin==='tampon'){fy=48;fs=.8;sh=22;
+    body=`<rect x="38" y="16" width="48" height="82" rx="24" fill="#d9b3c2"/><rect x="38" y="12" width="48" height="82" rx="24" fill="url(#g_tampon)" stroke="#f0b4c8" stroke-width="2.5"/><path d="M45 80h34" stroke="#e8a9c0" stroke-width="2.5" opacity=".7"/><rect x="38" y="74" width="48" height="20" rx="10" fill="url(#g_tpink)"/><rect x="45" y="22" width="7" height="46" rx="3.5" fill="#fff" opacity=".85"/><path d="M62 94q-9 8 0 14t0 12" stroke="#d98aa6" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M61 96q-8 7 0 13" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/><circle cx="62" cy="121" r="3.4" fill="#d98aa6"/>`}
+  else if(skin==='serviette'){fy=64;fs=.78;sh=36;
+    const wing=y=>`<rect x="42" y="${y+4}" width="40" height="18" rx="9" fill="#d6a3b8"/><rect x="42" y="${y}" width="40" height="18" rx="9" fill="url(#g_serv)" stroke="#f0b4c8" stroke-width="2.5"/>`;
+    body=wing(24)+wing(88)+`<rect x="10" y="44" width="104" height="54" rx="27" fill="#d6a3b8"/><rect x="10" y="38" width="104" height="54" rx="27" fill="url(#g_serv)" stroke="#f0b4c8" stroke-width="3"/><rect x="20" y="48" width="84" height="34" rx="17" fill="url(#g_core)"/><rect x="22" y="42" width="78" height="6" rx="3" fill="#fff" opacity=".9"/>`}
+  else if(skin==='fleur'){fy=62;fs=.72;sh=34;
+    const pet=[0,60,120,180,240,300].map(a=>[62+36*Math.cos(a*Math.PI/180),62+36*Math.sin(a*Math.PI/180)]);
+    body=pet.map(([x,y])=>`<circle cx="${x}" cy="${y+3}" r="22" fill="#c6528a"/>`).join('')+pet.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="22" fill="url(#g_petal)"/>`).join('')+pet.map(([x,y])=>gl(x-6,y-9,8,4.5,-35)).join('')+
+      `<circle cx="62" cy="66" r="33" fill="#c98c1f"/><circle cx="62" cy="62" r="33" fill="url(#g_center)"/>`+gl(48,46,12,6,-35)}
+  else if(skin==='coeur'){fy=62;fs=.85;sh=26;
+    const d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z";
+    body=`<path d="${d}" fill="#8f1d3f" transform="translate(0 5)"/><path d="${d}" fill="url(#g_heart)"/>${bounce(70,100,16,6,'#ffa0b8')}<path d="M29 48q4-11 15-13" stroke="url(#gloss)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="2.6" fill="#fff" opacity=".7"/>`}
+  else{ // boule
+    body=`<path d="M62 4a15 15 0 1 0 8 27 12 12 0 1 1-8-27z" fill="url(#g_vio)"/><path d="M56 9a10 10 0 0 0-3 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/><circle cx="62" cy="74" r="44" fill="#a02a55"/><circle cx="62" cy="68" r="44" fill="url(#g_boule)"/>${bounce(78,104,22,7,'#ffc0d4')}${gl(42,44,16,9,-35)}`}
+  return `<div class="m3d"><svg viewBox="0 0 124 124" aria-label="${esc(MN())}"><defs>
+  <filter id="bl1"><feGaussianBlur stdDeviation="1.2"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl3"><feGaussianBlur stdDeviation="3.5"/></filter>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="g_boule" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#ffd6e2"/><stop offset=".4" stop-color="#f77fa2"/><stop offset="1" stop-color="#c63f6e"/></radialGradient>
+  <radialGradient id="g_goutte" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#ff9aa8"/><stop offset=".45" stop-color="#ee4a63"/><stop offset="1" stop-color="#b3213b"/></radialGradient>
+  <radialGradient id="g_lune" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffe390"/><stop offset="1" stop-color="#e4b349"/></radialGradient>
+  <linearGradient id="g_tampon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ead9e1"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#e5c9d6"/></linearGradient>
+  <linearGradient id="g_tpink" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3b7ca"/><stop offset=".4" stop-color="#ffd9e5"/><stop offset="1" stop-color="#eaa6bd"/></linearGradient>
+  <linearGradient id="g_serv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fdf0f5"/><stop offset="1" stop-color="#ecd2dd"/></linearGradient>
+  <linearGradient id="g_core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c4d5"/><stop offset=".5" stop-color="#ffe1ea"/><stop offset="1" stop-color="#ffeff4"/></linearGradient>
+  <radialGradient id="g_petal" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffd0e2"/><stop offset=".5" stop-color="#ff8fba"/><stop offset="1" stop-color="#e0568f"/></radialGradient>
+  <radialGradient id="g_center" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffd35f"/><stop offset="1" stop-color="#e5a22a"/></radialGradient>
+  <radialGradient id="g_heart" cx=".33" cy=".3" r=".85"><stop offset="0" stop-color="#ffb0c4"/><stop offset=".45" stop-color="#f0507a"/><stop offset="1" stop-color="#b8264d"/></radialGradient>
+  <linearGradient id="g_vio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8a2f5"/><stop offset="1" stop-color="#6644b0"/></linearGradient></defs>
+  <ellipse cx="62" cy="118" rx="${sh}" ry="5" fill="#3a2a35" opacity=".25" filter="url(#bl3)"/>${body}<g transform="translate(${fx} ${fy}) scale(${fs})">${face(m)}</g></svg></div>`;
 }
 const CUTE=["Hihi, ça chatouille ! 🥰","Je suis là pour toi 💜","Tu fais du super boulot, tu sais ?","Un petit câlin ? 🤗","N'oublie pas de boire de l'eau 💧","Tu es plus forte que tu ne le crois ✨","Je t'aime bien, toi 🌸"];
 function logToday(patch){
@@ -404,6 +434,9 @@ function openDay(k){
 }
 function closeM(){$('modal').classList.remove('on')}
 $('modal').onclick=e=>{if(e.target.id==='modal'){closeM();render()}};
+const tilt=(x,y)=>{const r=document.documentElement.style;r.setProperty('--ry',Math.max(-1,Math.min(1,x)).toFixed(2));r.setProperty('--rx',Math.max(-1,Math.min(1,y)).toFixed(2))};
+addEventListener('pointermove',e=>tilt((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2));
+addEventListener('deviceorientation',e=>{if(e.gamma!=null)tilt(e.gamma/30,(e.beta-45)/30)});
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
