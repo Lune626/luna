@@ -346,15 +346,16 @@ function mascot(m,skin,st){
   else if(skin==='serviette'){fy=64;fs=.78;sh=36;
     const wing=y=>`<rect x="42" y="${y+4}" width="40" height="18" rx="9" fill="#d6a3b8"/><rect x="42" y="${y}" width="40" height="18" rx="9" fill="url(#g_serv)" stroke="#f0b4c8" stroke-width="2.5"/>`;
     body=wing(24)+wing(88)+`<rect x="10" y="44" width="104" height="54" rx="27" fill="#d6a3b8"/><rect x="10" y="38" width="104" height="54" rx="27" fill="url(#g_serv)" stroke="#f0b4c8" stroke-width="3"/><rect x="20" y="48" width="84" height="34" rx="17" fill="url(#g_core)"/>${st.stain>0?(()=>{const rx=10+st.stain*40,ry=5+st.stain*14;return `<clipPath id="c_sv"><rect x="20" y="48" width="84" height="34" rx="17"/></clipPath><g clip-path="url(#c_sv)"><ellipse cx="62" cy="65" rx="${rx}" ry="${ry}" fill="url(#g_blood2)"/><ellipse cx="58" cy="${65-ry*.35}" rx="${rx*.45}" ry="${ry*.25}" fill="#ff9fb0" opacity=".35"/></g>`})():''}<rect x="22" y="42" width="78" height="6" rx="3" fill="#fff" opacity=".9"/>`}
-  else if(skin==='fleur'){fy=74;fs=.74;sh=40;
-    const P=(w,t,ang,fill)=>`<path d="M62 100C${62-w} 92 ${62-w} ${t+40} 62 ${t}C${62+w} ${t+40} ${62+w} 92 62 100z" transform="rotate(${ang} 62 100)" fill="${fill}" stroke="#d65c96" stroke-width="1.6"/>`;
-    const sides=[[-80,'a'],[80,'a'],[-56,'b'],[56,'b'],[-28,'c'],[28,'c']];
-    const gone=[0,1,2,3].slice(0,Math.min(4,st.lost||0));
-    const keep=sides.filter((_,i)=>!gone.includes(i));
-    const fall=gone.slice(0,3).map((_,i)=>{const x=[22,102,46][i],y=[112,113,118][i],r=[-25,30,10][i];return `<ellipse cx="${x}" cy="${y}" rx="11" ry="5.5" transform="rotate(${r} ${x} ${y})" fill="url(#g_petal)"/>`}).join('');
-    body=`<ellipse cx="62" cy="108" rx="50" ry="11" fill="#3d8a5a"/><ellipse cx="62" cy="105" rx="50" ry="11" fill="url(#g_leaf)"/><path d="M62 105L98 98" stroke="#3d8a5a" stroke-width="1.5" opacity=".5"/><path d="M40 108q6 3 12 0M76 110q6 3 12 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/>`+fall+
-      keep.map(([a,k])=>P(k==='a'?15:k==='b'?17:18,k==='a'?46:k==='b'?32:24,a,'url(#g_petal_b)')).join('')+
-      P(26,16,0,'url(#g_petal)')+gl(46,52,7,18,12)+`<circle cx="62" cy="22" r="2.4" fill="#fff" opacity=".8"/>`}
+  else if(skin==='fleur'){fy=68;fs=.62;sh=42;
+    const P=(a,t,w,g)=>`<g transform="rotate(${a} 62 100)"><path d="M62 100C${62-w} 96 ${62-w*1.1} ${t+34} 62 ${t}C${62+w*1.1} ${t+34} ${62+w} 96 62 100z" fill="url(#${g})" stroke="#e48ab2" stroke-width=".9"/><path d="M62 96Q62.6 ${t+38} 62 ${t+12}M62 94Q${62-w*.45} ${t+44} ${62-w*.3} ${t+20}M62 94Q${62+w*.45} ${t+44} ${62+w*.3} ${t+20}" stroke="#e48ab2" stroke-width=".7" fill="none" opacity=".45"/></g>`;
+    const cut=Math.min(4,st.lost||0),lim=[999,78,56,44,34][cut];
+    const ok=r=>Math.abs(r[0])<lim;
+    const back=[[-88,44,16],[88,44,16],[-68,30,18],[68,30,18],[-46,22,18],[46,22,18],[-24,14,17],[24,14,17],[0,10,16]].filter(ok);
+    const front=[[-80,52,14],[80,52,14],[-58,40,16],[58,40,16],[-36,30,17],[36,30,17],[-14,22,18],[14,22,18]].filter(ok);
+    const fall=[[-86,0],[86,0],[-66,0]].slice(0,Math.min(3,cut)).map((_,i)=>{const x=[18,104,40][i],y=[111,112,117][i],r=[-20,25,8][i];return `<path d="M0 0C-5 -3 -5 -10 0 -14C5 -10 5 -3 0 0z" transform="translate(${x} ${y}) rotate(${r+90}) scale(1.5)" fill="url(#g_lt_b)" stroke="#e48ab2" stroke-width=".6"/>`}).join('');
+    const stam=[-30,-20,-10,0,10,20,30].map(a=>`<g transform="rotate(${a} 62 96)"><path d="M62 96V66" stroke="#f2c14e" stroke-width="1.2"/><circle cx="62" cy="65" r="2.3" fill="#f7d36b" stroke="#e6a92c" stroke-width=".6"/></g>`).join('');
+    body=`<ellipse cx="62" cy="108" rx="54" ry="11" fill="#7fc08b"/><ellipse cx="62" cy="105" rx="54" ry="11" fill="url(#g_leaf)"/><path d="M62 105L8 102M62 105L116 102M62 105L22 112M62 105L102 112" stroke="#6fb07c" stroke-width=".9" opacity=".5"/><ellipse cx="62" cy="114" rx="58" ry="6" fill="none" stroke="#bfe6ee" stroke-width="1.2" opacity=".8"/>`+fall+
+      back.map(r=>P(r[0],r[1],r[2],'g_lt_b')).join('')+stam+front.map(r=>P(r[0],r[1],r[2],'g_lt_f')).join('')+P(0,14,25,'g_lt_c')}
   else if(skin==='coeur'){fy=62;fs=.85;sh=26;
     const d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z";
     body=`<path d="${d}" fill="#8f1d3f" transform="translate(0 5)"/><path d="${d}" fill="url(#g_heart)"/>${bounce(70,100,16,6,'#ffa0b8')}<path d="M29 48q4-11 15-13" stroke="url(#gloss)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="2.6" fill="#fff" opacity=".7"/>`}
@@ -385,8 +386,11 @@ function mascot(m,skin,st){
   <linearGradient id="g_tpink" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3b7ca"/><stop offset=".4" stop-color="#ffd9e5"/><stop offset="1" stop-color="#eaa6bd"/></linearGradient>
   <linearGradient id="g_serv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fdf0f5"/><stop offset="1" stop-color="#ecd2dd"/></linearGradient>
   <linearGradient id="g_core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c4d5"/><stop offset=".5" stop-color="#ffe1ea"/><stop offset="1" stop-color="#ffeff4"/></linearGradient>
+  <linearGradient id="g_lt_b" x1=".5" y1="1" x2=".5" y2="0"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#fdd9e7"/><stop offset="1" stop-color="#f08fb6"/></linearGradient>
+  <linearGradient id="g_lt_f" x1=".5" y1="1" x2=".5" y2="0"><stop offset="0" stop-color="#fffdf5"/><stop offset=".4" stop-color="#ffeaf2"/><stop offset="1" stop-color="#f7a9c9"/></linearGradient>
+  <linearGradient id="g_lt_c" x1=".5" y1="1" x2=".5" y2="0"><stop offset="0" stop-color="#fffef8"/><stop offset=".55" stop-color="#fff0f6"/><stop offset="1" stop-color="#fbbad4"/></linearGradient>
   <radialGradient id="g_petal_b" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#ffd9ea"/><stop offset=".55" stop-color="#f58fba"/><stop offset="1" stop-color="#d9609b"/></radialGradient>
-  <linearGradient id="g_leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e3a3"/><stop offset="1" stop-color="#4fae6e"/></linearGradient>
+  <linearGradient id="g_leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f0cf"/><stop offset="1" stop-color="#93cf9c"/></linearGradient>
   <radialGradient id="g_petal" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff5f9"/><stop offset=".5" stop-color="#ffb3d1"/><stop offset="1" stop-color="#ee7fb0"/></radialGradient>
   <radialGradient id="g_center" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffd35f"/><stop offset="1" stop-color="#e5a22a"/></radialGradient>
   <radialGradient id="g_heart" cx=".33" cy=".3" r=".85"><stop offset="0" stop-color="#ffb0c4"/><stop offset=".45" stop-color="#f0507a"/><stop offset="1" stop-color="#b8264d"/></radialGradient>
