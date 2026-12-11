@@ -48,6 +48,12 @@ nav button.on{color:var(--rose);font-weight:700}
 .d.ov{background:var(--teal);color:#fff;font-weight:700}
 .d.today{outline:2px solid var(--vio);outline-offset:1px}
 .d .dot{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--vio)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;font-size:13px}.legend b{grid-column:1/-1;font-size:15px}.legend div{display:flex;align-items:center;gap:8px}.legend small{color:var(--mut)}
+.sw{flex:none;width:22px;height:22px;border-radius:50%;display:inline-block}.dotsw{background:#fff;border:1px solid var(--line);position:relative}.dotsw:after{content:'';position:absolute;bottom:3px;left:8px;width:6px;height:6px;border-radius:50%;background:var(--vio)}
+.d .mini{position:absolute;inset:-5px;pointer-events:none}.d .mini .m3d{width:100%;height:100%;transform:none}.d .mini .m3d svg{animation:none}
+.d .n{position:absolute;top:-2px;left:-1px;font-size:10px;font-weight:700;background:var(--vio);color:#fff;border-radius:99px;padding:0 4px;line-height:14px}
+.d .bdg{position:absolute;top:-4px;right:-3px;font-size:11px}
+.d.today{outline:none;z-index:1}
 .leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--mut)}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -72,7 +78,7 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 @keyframes hop{30%{transform:translateY(-16px) scale(1.08)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .sk{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 4px;font-size:12px;color:var(--ink)}
-.sk .m3d{width:64px;height:64px;margin:0 auto 2px}.sk .m3d svg{animation:none}
+.sheet .m3d{width:60px;height:60px}.sk .m3d{width:64px;height:64px;margin:0 auto 2px}.sk .m3d svg{animation:none}
 .sk.on{border-color:var(--rose);background:#fff;font-weight:700}
 @keyframes fl{50%{transform:translateY(-5px)}}
 .eye{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
@@ -194,26 +200,51 @@ function home(M){
      return `<div><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})}</span><span class="sub">${diff(p.end,p.start)+1} j de règles${prev?' · cycle '+diff(p.start,prev.start)+' j':''}</span></div>`}).join('')}</div></div>`:'')+
    `<p class="note">Luna fournit des estimations, pas un avis médical. Ne l'utilise pas comme moyen de contraception.</p>`;
 }
+function phName(d,cyc,plen){
+  if(d>cyc)return'Cycle long';if(d<=plen)return'Règles';
+  const ov=cyc-14;if(d>=ov-1&&d<=ov+1)return'Ovulation estimée';
+  if(d>=ov-5&&d<ov-1)return'Fenêtre fertile';return d<ov?'Phase folliculaire':'Phase lutéale (SPM possible)';
+}
+function dayInfo(dt,M){
+  if(!M.last)return'';
+  let st=null;for(const p of M.P){if(diff(dt,p.start)>=0)st=p.start}
+  if(!st)return'';
+  let d=diff(dt,st)+1;if(diff(dt,M.last.start)>=0)d=(diff(dt,M.last.start)%M.cyc)+1;
+  return `Jour ${d} du cycle · ${S.days[iso(dt)]?'Règles':phName(d,M.cyc,M.plen)}`;
+}
 function cal(M){
   const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1,12);
   const off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ts=iso(M.t);
-  let h=`<div class="cal-h"><button id="prev">‹</button><h2 style="margin:0;text-transform:capitalize">${fmt(cm,{month:'long',year:'numeric'})}</h2><button id="next">›</button></div><div class="grid">`;
+  let pd=0,ld=0;
+  let h=`<div class="cal-h"><button id="prev" aria-label="Mois précédent">‹</button><h2 style="margin:0;text-transform:capitalize">${fmt(cm,{month:'long',year:'numeric'})}</h2><button id="next" aria-label="Mois suivant">›</button></div><div class="grid" id="grid">`;
   ['L','M','M','J','V','S','D'].forEach(x=>h+=`<div class="dow">${x}</div>`);
   for(let i=0;i<off;i++)h+=`<div class="d out"></div>`;
   for(let d=1;d<=n;d++){
-    const dt=new Date(y,m,d,12),k=iso(dt);let c='d';
-    if(S.days[k])c+=' p';
+    const dt=new Date(y,m,d,12),k=iso(dt);let c='d',badge='';
+    if(S.days[k]){c+=' p';pd++}
     else for(const p of M.pred){
-      if(diff(dt,p.start)>=0&&diff(dt,p.end)<=0)c+=' pred';
+      if(diff(dt,p.start)>=0&&diff(dt,p.end)<=0){c+=' pred';if(diff(dt,p.start)===0)badge='💧'}
       if(diff(dt,p.fs)>=0&&diff(dt,p.fe)<=0)c+=' fert';
-      if(diff(dt,p.ov)===0)c+=' ov';
+      if(diff(dt,p.ov)===0){c+=' ov';badge='✨'}
     }
-    if(k===ts)c+=' today';
-    const lg=S.logs[k]&&(S.logs[k].sym?.length||S.logs[k].mood||S.logs[k].note);
-    h+=`<button class="${c}" data-d="${k}">${d}${lg?'<span class="dot"></span>':''}</button>`;
+    const L=S.logs[k],lg=L&&(L.sym?.length||L.mood||L.note);if(lg)ld++;
+    const isT=k===ts;if(isT)c+=' today';
+    h+=`<button class="${c}" data-d="${k}" aria-label="${fmt(dt)}">${isT?`<span class="mini">${mascot(lulMood(M))}</span><span class="n">${d}</span>`:d}${badge?`<span class="bdg">${badge}</span>`:''}${lg?'<span class="dot"></span>':''}</button>`;
   }
-  h+=`</div><div class="leg"><span><i style="background:var(--rose)"></i>Règles</span><span><i style="border:2px dashed var(--rose)"></i>Prévues</span><span><i style="background:#d6f1ee"></i>Fertile</span><span><i style="background:var(--teal)"></i>Ovulation</span><span><i style="background:var(--vio)"></i>Note</span></div>`;
-  return `<h1>Calendrier</h1><div class="card">${h}</div><p class="note">Touche un jour pour indiquer tes règles, tes symptômes ou ton humeur.</p>`;
+  h+=`</div>`;
+  const dn=M.next?diff(M.next.start,M.t):null;
+  const msg=!M.last?"Touche un jour pour noter tes règles, et je dessine tes prévisions ✨":
+    dn>0?`Tes prochaines règles : <b>${fmt(M.next.start)}</b> (dans ${dn} j). Ovulation vers le <b>${fmt(M.next.ov)}</b>.`:dn===0?`Tes règles sont prévues <b>aujourd'hui</b> 🩸`:`Tes règles ont <b>${-dn} j</b> de retard.`;
+  const head=`<div class="card" style="margin-top:6px"><div class="mas"><div id="mpet">${mascot(lulMood(M))}</div><div class="bub">${msg}</div></div></div>`;
+  const leg=`<div class="legend"><b>Légende</b>
+   <div><i class="sw" style="background:var(--rose)"></i><span>Règles</span></div>
+   <div><i class="sw" style="border:2px dashed var(--rose)"></i><span>Règles prévues <small>💧 1er jour</small></span></div>
+   <div><i class="sw" style="background:#d6f1ee"></i><span>Fenêtre fertile</span></div>
+   <div><i class="sw" style="background:var(--teal)"></i><span>Ovulation estimée ✨</span></div>
+   <div><i class="sw" style="outline:2px solid var(--vio);background:#fff"></i><span>Aujourd'hui <small>(ta mascotte)</small></span></div>
+   <div><i class="sw dotsw"></i><span>Note, symptôme ou humeur</span></div></div>`;
+  const stats=`<div class="row" style="margin-top:12px"><div class="stat"><b>${pd}</b><span>jour${pd>1?'s':''} de règles</span></div><div class="stat"><b>${ld}</b><span>jour${ld>1?'s':''} noté${ld>1?'s':''}</span></div><div class="stat"><b>${M.cyc} j</b><span>cycle moyen</span></div></div>`;
+  return `<h1>Calendrier</h1>${head}<div class="card">${h}<button class="btn alt" id="todayBtn" style="margin-top:12px;padding:9px">Revenir à aujourd'hui</button>${stats}</div><div class="card">${leg}<p class="note" style="margin-top:10px">Touche un jour pour noter tes règles, tes symptômes ou ton humeur. Glisse à gauche ou à droite pour changer de mois. Les prévisions sont des estimations.</p></div>`;
 }
 function tips(M){
   const ph=phase(M),k=ph?ph.k:'none';
@@ -417,6 +448,10 @@ function bind(M){
     q('#sf').onsubmit=e=>{e.preventDefault();const v=q('#ci').value.trim();if(v)say(v)};
   }
   if(view==='cal'){
+    q('#todayBtn').onclick=()=>{cm=new Date(M.t.getFullYear(),M.t.getMonth(),1,12);render()};
+    let tx=null;const g=q('#grid');
+    g.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+    g.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){cm=new Date(cm.getFullYear(),cm.getMonth()+(dx<0?1:-1),1,12);render()}});
     q('#prev').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1,12);render()};
     q('#next').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1,12);render()};
     document.querySelectorAll('.d[data-d]').forEach(b=>b.onclick=()=>openDay(b.dataset.d));
@@ -434,7 +469,8 @@ function bind(M){
 function openDay(k){
   sel=k;const L=S.logs[k]||{};
   const chips=(arr,cur,cls,type)=>arr.map(x=>`<button class="chip ${cls} ${(Array.isArray(cur)?cur.includes(x):cur===x)?'on':''}" data-t="${type}" data-v="${x}">${x}</button>`).join('');
-  $('sheet').innerHTML=`<h2 style="text-transform:capitalize">${fmt(D(k),{weekday:'long',day:'numeric',month:'long'})}</h2>
+  const M0=model();
+  $('sheet').innerHTML=`<div class="mas" style="gap:8px"><div style="width:60px;flex:none">${mascot(lulMood(M0))}</div><div><h2 style="text-transform:capitalize;margin:0">${fmt(D(k),{weekday:'long',day:'numeric',month:'long'})}</h2><p class="sub">${dayInfo(D(k),M0)||'&nbsp;'}</p></div></div>
    <button class="btn ${S.days[k]?'':'alt'}" id="tp" style="margin-top:6px">${S.days[k]?'🩸 Jour de règles ✓':'🩸 Marquer comme jour de règles'}</button>
    <div class="lab">Flux</div><div class="chips">${chips(FLOW,L.flow,'','flow')}</div>
    <div class="lab">Symptômes</div><div class="chips">${chips(SYMP,L.sym||[],'','sym')}</div>
