@@ -99,6 +99,7 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 @keyframes drip{0%{opacity:0;transform:translateY(-4px)}20%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
 .cld{animation:wob 3s ease-in-out infinite}
 @keyframes hop{30%{transform:translateY(-16px) scale(1.08)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
+.soft{background:#f3eefc;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.45}.soft button{margin-top:8px;background:none;color:var(--vio);font-weight:600;text-decoration:underline;padding:0}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .sk{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 4px;font-size:12px;color:var(--ink)}
 .sheet .m3d{width:60px;height:60px}.sk .m3d{width:64px;height:64px;margin:0 auto 2px}.sk .m3d svg{animation:none}
@@ -159,13 +160,14 @@ function model(){
   const pred=[];
   if(last){for(let k=1;k<=6;k++){const s=add(last.start,cyc*k);pred.push({start:s,end:add(s,plen-1),ov:add(s,-14),fs:add(s,-19),fe:add(s,-13)})}}
   const day=last?diff(t,last.start)+1:null;
-  let next=null;if(last){next=pred.find(p=>diff(p.start,t)>=0)||pred[0]}
-  return{P,last,cyc,plen,auto,pred,day,next,t};
+  let next=null,ld=0;if(last){ld=day-cyc-1;next=(ld>=0&&ld<=45)?pred[0]:(pred.find(p=>diff(p.start,t)>=0)||pred[0])}
+  return{P,last,cyc,plen,auto,pred,day,next,t,ld};
 }
 function phase(M){
   if(!M.last)return null;
   let d=M.day;
-  if(d>M.cyc+14)return{n:'Cycle en retard ?',c:'Tes règles semblent en retard. Si tu es sexuellement active et que tu as un doute, fais un test de grossesse.',k:'late'};
+  if(M.ld>=1&&M.ld<=45)return{n:`Retard de ${M.ld} jour${M.ld>1?'s':''}`,c:lateText(M),k:'late'};
+  if(M.ld===0)return{n:"Règles attendues aujourd'hui",k:'lut'};
   d=((d-1)%M.cyc)+1;
   if(d<=M.plen)return{n:'Menstruation',k:'mens'};
   const ov=M.cyc-14;
@@ -282,8 +284,10 @@ function tips(M){
 function set(M){
   return `<h1>Réglages</h1><div class="card"><h2>Ma mascotte</h2><p class="sub">Choisis ton petit compagnon et donne-lui un nom 💕</p>
    <div class="skins">${SKINS.map(([k,n])=>`<button class="sk ${(S.skin||'boule')===k?'on':''}" data-skin="${k}">${mascot('happy',k,{stain:0,lost:0})}${n}</button>`).join('')}</div>
-   <div class="set" style="margin-top:12px;gap:12px"><div id="pv" style="width:90px;flex:none">${mascot('care',null,pvs(0))}</div><div style="flex:1"><div class="sub">Aperçu selon le cycle</div><input type="range" id="pr" min="0" max="9" value="0" style="width:100%"><div class="sub" id="prl">Propre ✨</div></div></div>
+   <div class="set" style="margin-top:12px;gap:12px"><div id="pv" style="width:90px;flex:none">${mascot('care',null,pvs(0))}</div><div style="flex:1"><div class="sub">Aperçu selon le cycle</div><input type="range" id="pr" min="0" max="10" value="0" style="width:100%"><div class="sub" id="prl">Propre ✨</div></div></div>
    <div class="set"><span>Son prénom</span><input id="mn" maxlength="14" placeholder="Lulu" value="${esc(S.mname||'')}" style="width:130px;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit"></div></div>
+   <div class="card"><h2>Mon contexte <small class="sub">(facultatif)</small></h2><p class="sub">Sert uniquement à adapter les messages en cas de retard. Reste sur ton téléphone et tu peux le changer quand tu veux.</p>
+   <div class="chips" style="margin-top:10px">${[['active','Je suis sexuellement active'],['ttc','Je souhaite une grossesse'],['na','Non concernée'],['','Je préfère ne pas dire']].map(([k,n])=>`<button class="chip ${(S.ctx||'')===k?'on':''}" data-ctx="${k}">${n}</button>`).join('')}</div></div>
    <div class="card"><h2>Valeurs par défaut</h2><p class="sub">Utilisées tant que tu n'as pas assez de cycles enregistrés.</p>
    <div class="set"><span>Durée du cycle (jours)</span><input type="number" id="sc" min="20" max="45" value="${S.cycle}"></div>
    <div class="set"><span>Durée des règles (jours)</span><input type="number" id="sp" min="2" max="10" value="${S.plen}"></div></div>
@@ -293,10 +297,16 @@ function set(M){
 
 // ---------- mascotte Lulu ----------
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const concerned=()=>S.ctx==='active'||S.ctx==='ttc';
+function lateText(M){
+  const l=M.ld;
+  if(concerned())return l>=5?`Tes règles ont ${l} jours de retard. Si tu as un doute, un test de grossesse peut t'aider. Ça peut aussi être autre chose (stress, voyage, fatigue…) 💜`:`Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive souvent : on attend encore un peu.`;
+  return `Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive : stress, voyage, fatigue, changement de rythme… Si les retards se répètent, parles-en à un·e médecin.`;
+}
 const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Fleur'],['coeur','Cœur']];
 const MN=()=>S.mname||'Lulu';
-const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Phase folliculaire','Ovulation','Phase lutéale (SPM)','Retard ?'];
-const pvs=d=>d===0?{stain:0,lost:0,act:''}:d<=5?{stain:[.45,.8,1,.7,.5][d-1],lost:Math.min(d,4),act:'mens'}:{stain:0,lost:d===6?2:0,act:['fol','ov','lut','late'][d-6]};
+const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Phase folliculaire','Ovulation','Phase lutéale (SPM)','Retard','Retard +5 j (si activé)'];
+const pvs=d=>d===0?{stain:0,lost:0,act:''}:d<=5?{stain:[.45,.8,1,.7,.5][d-1],lost:Math.min(d,4),act:'mens'}:{stain:0,lost:d===6?2:0,act:['fol','ov','lut','late','late'][d-6],test:d===10};
 function face(m){
   const eyes=m==='sleepy'?'<path d="M-18 -2q6 5 12 0M6 -2q6 5 12 0" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>'
    :m==='love'?'<text x="-20" y="5" font-size="17" fill="#e0507a">♥</text><text x="3" y="5" font-size="17" fill="#e0507a">♥</text>'
@@ -304,7 +314,7 @@ function face(m){
   const mouth=m==='care'?'M-8 15q8 5 16 0':m==='sleepy'?'M-4 16q4 4 8 0':'M-12 12q12 13 24 0';
   return `<circle cx="-26" cy="10" r="7" fill="#ff7fa6" opacity=".6" filter="url(#bl1)"/><circle cx="26" cy="10" r="7" fill="#ff7fa6" opacity=".6" filter="url(#bl1)"/>${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 }
-let ST={stain:0,lost:0,act:''};
+let ST={stain:0,lost:0,act:'',test:false};
 function mstate(M){
   const ph=phase(M);let stain=0,lost=0;
   if(M.last&&ph&&ph.k!=='late'){
@@ -316,7 +326,8 @@ function mstate(M){
     }else lost=Math.max(0,4-Math.floor((d-M.plen)/2));
   }
   const act=!M.last||!ph?'':(ph.k==='late'?'late':(ph.k==='mens'||S.days[iso(M.t)])?'mens':ph.k);
-  return{stain,lost,act};
+  const test=act==='late'&&concerned()&&M.ld>=5&&S.hideFor!==iso(M.last.start);
+  return{stain,lost,act,test};
 }
 function mascot(m,skin,st){
   st=st||ST;skin=skin||S.skin||'boule';let body='',fx=62,fy=60,fs=1,sh=26;
@@ -359,6 +370,7 @@ function mascot(m,skin,st){
   if(act==='ov'){pre=`<circle cx="62" cy="64" r="60" fill="url(#g_glow)"/>`;
     post+=[[12,50,0],[108,42,.7],[104,86,1.4],[20,90,2]].map(([x,y,d])=>`<text class="hrt" style="animation-delay:${d}s" x="${x}" y="${y}" font-size="15" fill="#ff5c8a">♥</text>`).join('')}
   if(act==='lut')post+=`<g><rect x="74" y="92" width="36" height="22" rx="4" fill="#6b3b2a" stroke="#4a2619" stroke-width="1.5"/><path d="M86 92v22M98 92v22M74 103h36" stroke="#8a5540" stroke-width="1.6"/><path d="M110 92l-8 0 8 8z" fill="#fff7f9"/><rect x="76" y="94" width="10" height="3" rx="1.5" fill="#fff" opacity=".35"/></g><g class="cld"><path d="M8 26a9 9 0 0 1 14-8 11 11 0 0 1 20 3 8 8 0 0 1-2 15H14a8 8 0 0 1-6-10z" fill="#c9bfd6" stroke="#a79bb8" stroke-width="1.5"/><path class="drip" d="M18 44v5M28 44v5M38 44v5" stroke="#8aa4d6" stroke-width="2" stroke-linecap="round"/></g>`;
+  if(st.test)post+=`<g transform="rotate(-18 92 98)"><rect x="84" y="76" width="17" height="42" rx="6" fill="#fff" stroke="#b9a3f0" stroke-width="2"/><rect x="87" y="85" width="11" height="15" rx="2.5" fill="#efe9fb"/><text x="89.5" y="97" font-size="11" font-weight="800" fill="#7c5cbf">?</text><rect x="86" y="105" width="13" height="9" rx="3" fill="#b9a3f0"/></g>`;
   if(act==='late')post+=`<circle cx="100" cy="24" r="15" fill="#fff" stroke="#b9a3f0" stroke-width="2"/><text class="tw" x="94" y="32" font-size="22" font-weight="800" fill="#7c5cbf">?</text>`;
   return `<div class="m3d"><svg viewBox="0 0 124 124" class="a-${act}" aria-label="${esc(MN())}"><defs>
   <filter id="bl1"><feGaussianBlur stdDeviation="1.2"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl3"><feGaussianBlur stdDeviation="3.5"/></filter>
@@ -408,13 +420,13 @@ function summary(M){
 function greet(M){
   const ph=phase(M),st=streak(),dn=M.next?diff(M.next.start,M.t):null;let t;
   if(!M.last)t=`Coucou${nm()} ! Je suis ${MN()} 🌙 Dis-moi quand ont commencé tes dernières règles, je m'occupe du reste.`;
-  else if(ph.k==='late')t=`Hum${nm()}, tes règles ont du retard. Pas de panique, ça arrive. Si tu as un doute, un test de grossesse peut aider.`;
+  else if(ph.k==='late')t=`Hum${nm()}… ${concerned()&&M.ld>=5?`tes règles ont ${M.ld} jours de retard. Je suis là 💜`:lateText(M)}`;
   else if(ph.k==='mens')t=`Jour ${M.day} de tes règles${nm()}. Bouillotte, eau chaude et repos : prends soin de toi 💧`;
   else if(dn!==null&&dn>=0&&dn<=3)t=`Tes règles arrivent ${dn===0?"aujourd'hui":'dans '+dn+' jour'+(dn>1?'s':'')}${nm()} ! Pense à avoir tes protections sous la main.`;
   else if(ph.k==='ov')t=`C'est la période d'ovulation estimée${nm()}. Beaucoup de femmes se sentent pleines d'énergie ✨`;
   else if(ph.k==='lut')t=`Phase lutéale${nm()} : si tu te sens plus sensible ou fatiguée, c'est normal. Sois douce avec toi 💜`;
   else t=`Bonjour${nm()} ! Tu es en phase folliculaire, l'énergie remonte. Profites-en 🌸`;
-  const AM={mens:'Je me serre contre ma bouillotte 🔥',fol:'Je saute partout, quelle énergie ! ✨',ov:'Des cœurs flottent autour de moi 💕',lut:'Je grignote du chocolat 🍫 en boudant sous mon petit nuage ☁️',late:'Hum… on attend un peu ? ❓'};
+  const AM={mens:'Je me serre contre ma bouillotte 🔥',fol:'Je saute partout, quelle énergie ! ✨',ov:'Des cœurs flottent autour de moi 💕',lut:'Je grignote du chocolat 🍫 en boudant sous mon petit nuage ☁️'};
   if(ST.act&&AM[ST.act])t+='\n'+AM[ST.act];
   if(ST.stain>0){const sk=S.skin;if(sk==='tampon'||sk==='serviette')t+=`\nJe me suis un peu tachée 🩸 c'est normal, ça fait partie du jeu !`;else if(sk==='fleur'&&ST.lost)t+=`\nJe perds quelques pétales, mais ils repousseront 🌸`}
   if(st>=3)t+=`\n🔥 ${st} jours de suivi d'affilée, bravo !`;
@@ -425,6 +437,7 @@ function mascotCard(M){
   const L=S.logs[iso(M.t)]||{};
   const ci=L.mood?'':`<div class="lab" style="margin:12px 0 6px">Comment te sens-tu aujourd'hui ?</div><div class="chips">${MOOD.map(x=>`<button class="chip m" data-ci="${x}">${x}</button>`).join('')}</div>`;
   return `<div class="card"><div class="mas"><span id="mpet" style="cursor:pointer">${mascot(lulMood(M))}</span><div class="bub" id="bub">${esc(greet(M))}</div></div>${ci}
+  ${ST.test?`<div class="soft"><p>💜 Ton retard dure depuis <b>${M.ld} jours</b>. Si tu as un doute, un test peut t'aider, mais ça peut aussi être autre chose (stress, voyage…). Si le doute persiste, parles-en à un·e professionnel·le de santé.</p><button id="hideT">Masquer ce message</button></div>`:''}
    <button class="btn alt" id="goChat" style="margin-top:12px">💬 Parler à ${MN()}</button></div>`;
 }
 
@@ -445,7 +458,8 @@ function reply(txt,M){
     if(!M.last)out.push("Je n'ai pas encore tes règles. Touche « Mes règles ont commencé » sur l'accueil ou un jour du calendrier.");
     else{const dn=diff(M.next.start,M.t);out.push(`Prochaines règles prévues le ${fmt(M.next.start)} (${dn>0?'dans '+dn+' j':dn===0?"aujourd'hui":'retard de '+(-dn)+' j'}).\nCycle moyen : ${M.cyc} j${M.auto?'':' (réglage, je m’affinerai avec tes cycles)'}.`)}}
   if(/fertile|ovul|bebe|enceinte|grossesse|retard/.test(t)){
-    if(/retard|enceinte|grossesse/.test(t))out.push("Un retard peut venir du stress, d'un voyage ou d'une grossesse. En cas de doute, fais un test (fiable dès le jour du retard) et parles-en à un·e professionnel·le de santé.");
+    if(/enceinte|grossesse|test/.test(t))out.push("Si tu as un doute, un test de grossesse est fiable à partir du jour de retard des règles. Fais-le le matin si possible, et parles-en à un·e professionnel·le de santé si tu as des questions. Un retard peut aussi avoir d'autres causes 💜");
+    else if(/retard/.test(t))out.push(M.ld>=1?lateText(M):"Un retard peut venir du stress, d'un voyage, d'une maladie ou d'autres causes. Si les retards se répètent, parles-en à un·e médecin ou une sage-femme.");
     else if(M.next)out.push(`Ovulation estimée : ${fmt(M.next.ov)}. Fenêtre fertile : ${fmt(M.next.fs)} → ${fmt(M.next.fe)}.\n⚠️ Ce sont des estimations : ne m'utilise pas comme contraception.`)}
   if(/suivi|bilan|resume|stat/.test(t))out.push(summary(M));
   if(/conseil|astuce/.test(t)){const ph=phase(M);out.push(pick(TIPS[ph?ph.k:'none']))}
@@ -485,6 +499,7 @@ function bind(M){
       save();render()});
     q('#logToday').onclick=()=>openDay(iso(M.t));
     q('#mpet').onclick=()=>{const e=q('#mpet svg');e.style.animation='none';void e.getBoundingClientRect();e.style.animation='hop .5s';q('#bub').textContent=pick(CUTE)};
+    q('#hideT')&&(q('#hideT').onclick=()=>{S.hideFor=iso(M.last.start);save();render()});
     q('#goChat').onclick=()=>{view='chat';render();scrollTo(0,0)};
     document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{logToday({mood:b.dataset.ci});render()});
   }
@@ -515,6 +530,7 @@ function bind(M){
   if(view==='set'){
     document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{S.skin=b.dataset.skin;save();render()});
     q('#pr').oninput=e=>{const d=+e.target.value;q('#pv').innerHTML=mascot('care',null,pvs(d));q('#prl').textContent=PV[d]};
+    document.querySelectorAll('[data-ctx]').forEach(b=>b.onclick=()=>{S.ctx=b.dataset.ctx;delete S.hideFor;save();render()});
     q('#mn').onchange=e=>{S.mname=e.target.value.trim().slice(0,14);save();render()};
     q('#sc').onchange=e=>{S.cycle=Math.max(20,Math.min(45,+e.target.value||28));save();render()};
     q('#sp').onchange=e=>{S.plen=Math.max(2,Math.min(10,+e.target.value||5));save();render()};
