@@ -378,26 +378,20 @@ function mascot(m,skin,st){
     }
     body=`<g class="${ball?'brt':''}">${body}</g>`}
   else if(skin==='loutre'){
-    const lie=act==='mens';sh=34;
-    const ears=(x1,x2,y)=>[x1,x2].map(x=>`<circle cx="${x}" cy="${y}" r="6.6" fill="url(#g_ot)"/><circle cx="${x}" cy="${y+1}" r="3.2" fill="#e9cfa6"/>`).join('');
-    const wh=(cx,cy,k)=>`<path d="M${cx-20*k} ${cy-2*k}l${-14*k} ${-3*k}M${cx-20*k} ${cy+2*k}l${-14*k} ${3*k}M${cx+20*k} ${cy-2*k}l${14*k} ${-3*k}M${cx+20*k} ${cy+2*k}l${14*k} ${3*k}" stroke="#5e3a22" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>`;
-    const nose=(x,y,k)=>`<ellipse cx="${x}" cy="${y}" rx="${5.4*k}" ry="${3.8*k}" fill="#3a2a35"/><ellipse cx="${x-1.3*k}" cy="${y-1.3*k}" rx="${1.7*k}" ry="${1*k}" fill="#fff" opacity=".7"/>`;
-    const dots=(x,y)=>[[-8,0],[-3,3],[3,3],[8,0],[-6,-4],[6,-4]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="1" fill="#8a5a37" opacity=".6"/>`).join('');
-    if(lie){
-      fx=34;fy=64;fs=.62;
-      body=`<path d="M100 96C116 94 120 80 112 70" stroke="#6b4429" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M100 96C116 94 120 80 112 70" stroke="#a87249" stroke-width="10" stroke-linecap="round" fill="none"/>`+
-       `<ellipse cx="70" cy="97" rx="46" ry="20" fill="#5e3a22"/><ellipse cx="70" cy="93" rx="46" ry="20" fill="url(#g_ot)"/><ellipse cx="66" cy="87" rx="32" ry="11" fill="url(#g_otc)"/>`+
-       `<ellipse cx="62" cy="86" rx="7" ry="5" fill="#6b4429"/><ellipse cx="78" cy="86" rx="7" ry="5" fill="#6b4429"/>`+
-       ears(12,56,50)+`<ellipse cx="34" cy="69" rx="30" ry="22" fill="#5e3a22"/><ellipse cx="34" cy="65" rx="30" ry="22" fill="url(#g_ot)"/><ellipse cx="34" cy="73" rx="16" ry="11" fill="url(#g_otc)"/>`+nose(34,67,.8)+wh(34,74,.6)+
-       `<ellipse cx="62" cy="106" rx="60" ry="15" fill="#bfe6f2" opacity=".75"/><path d="M10 104q8-5 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/><path d="M20 112q8-5 16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".6"/>`;
-    }else{
-      fx=62;fy=54;fs=.8;
-      const arm=act==='fol'?`<ellipse cx="38" cy="86" rx="6.5" ry="12" transform="rotate(-32 38 86)" fill="#6b4429"/><ellipse cx="86" cy="86" rx="6.5" ry="12" transform="rotate(32 86 86)" fill="#6b4429"/>`:`<ellipse cx="45" cy="98" rx="6.5" ry="11" transform="rotate(14 45 98)" fill="#6b4429"/><ellipse cx="79" cy="98" rx="6.5" ry="11" transform="rotate(-14 79 98)" fill="#6b4429"/>`;
-      body=`<g class="tl"><path d="M86 108C114 112 122 92 106 80" stroke="#6b4429" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M86 108C114 112 122 92 106 80" stroke="url(#g_ot)" stroke-width="12" stroke-linecap="round" fill="none"/></g>`+
-       `<ellipse cx="62" cy="102" rx="33" ry="22" fill="#5e3a22"/><ellipse cx="62" cy="98" rx="33" ry="22" fill="url(#g_ot)"/><ellipse cx="62" cy="102" rx="21" ry="16" fill="url(#g_otc)"/><ellipse cx="46" cy="116" rx="11" ry="6" fill="#6b4429"/><ellipse cx="78" cy="116" rx="11" ry="6" fill="#6b4429"/>`+arm+
-       ears(29,95,42)+`<ellipse cx="62" cy="62" rx="38" ry="26" fill="#5e3a22"/><ellipse cx="62" cy="58" rx="38" ry="26" fill="url(#g_ot)"/><ellipse cx="62" cy="68" rx="25" ry="15" fill="url(#g_otc)"/><circle cx="52" cy="70" r="8.5" fill="#fbeed8" opacity=".9"/><circle cx="72" cy="70" r="8.5" fill="#fbeed8" opacity=".9"/>`+dots(62,72)+nose(62,61,1)+wh(62,70,1)+gl(44,42,12,6,-30)+
-       `<ellipse cx="62" cy="120" rx="46" ry="4.5" fill="none" stroke="#bfe6ee" stroke-width="1.6" opacity=".9"/>`;
-    }}
+    fx=36;fy=60;fs=.62;sh=40;
+    const star=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}z" fill="#ff9fb4" stroke="#e5708f" stroke-width="1" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="1.2" fill="#ffd0dc"/>`};
+    body=`<g transform="rotate(-8 108 86)"><rect x="100" y="64" width="11" height="20" rx="5.5" fill="#4f2f1b" transform="rotate(14 105 74)"/><rect x="110" y="72" width="11" height="20" rx="5.5" fill="#5e3a22" transform="rotate(30 115 82)"/></g>`+
+     `<path d="M100 96C114 98 122 94 120 86" stroke="#4f2f1b" stroke-width="10" stroke-linecap="round" fill="none"/>`+
+     `<ellipse cx="68" cy="92" rx="46" ry="19" fill="#3d2414"/><ellipse cx="68" cy="88" rx="46" ry="19" fill="url(#g_ot2)"/><ellipse cx="66" cy="79" rx="31" ry="8.5" fill="url(#g_ot)" opacity=".95"/>`+
+     (['','fol','late'].includes(act)?star(64,80,7):'')+
+     `<ellipse cx="55" cy="82" rx="5.5" ry="4.2" fill="#3d2414"/><ellipse cx="73" cy="82" rx="5.5" ry="4.2" fill="#3d2414"/>`+
+     [[12,50],[56,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#6b4429"/><circle cx="${x}" cy="${y+.5}" r="3" fill="#d9b98a"/>`).join('')+
+     `<ellipse cx="34" cy="68" rx="29" ry="23" fill="#b18d5f"/><ellipse cx="34" cy="63" rx="29" ry="23" fill="url(#g_otc2)"/>`+
+     `<ellipse cx="34" cy="73" rx="14" ry="10" fill="#fbf0dc"/><circle cx="27" cy="74" r="5.5" fill="#fff8ea"/><circle cx="41" cy="74" r="5.5" fill="#fff8ea"/>`+
+     `<ellipse cx="34" cy="66.5" rx="5" ry="3.5" fill="#3a2a35"/><ellipse cx="32.6" cy="65.2" rx="1.6" ry="1" fill="#fff" opacity=".75"/>`+
+     `<path d="M12 72l-9-2M12 76l-9 3M56 72l9-2M56 76l9 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".95"/><path d="M12 72l-9-2M12 76l-9 3M56 72l9-2M56 76l9 3" stroke="#8a6a46" stroke-width=".5" opacity=".6"/>`+
+     gl(22,50,8,4,-25)+
+     `<ellipse cx="62" cy="106" rx="62" ry="15" fill="#bfe6f2" opacity=".78"/><path d="M6 104q8-5 16 0t16 0t16 0t16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="1.7" fill="none" opacity=".85"/><path d="M18 113q8-5 16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".6"/>`}
   else if(skin==='coeur'){fy=62;fs=.85;sh=26;
     const d="M62 112C16 78 6 48 24 30c14-13 32-6 38 8 6-14 24-21 38-8 18 18 8 48-38 82z";
     body=`<path d="${d}" fill="#8f1d3f" transform="translate(0 5)"/><path d="${d}" fill="url(#g_heart)"/>${bounce(70,100,16,6,'#ffa0b8')}<path d="M29 48q4-11 15-13" stroke="url(#gloss)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="2.6" fill="#fff" opacity=".7"/>`}
@@ -456,6 +450,8 @@ function mascot(m,skin,st){
   <radialGradient id="g_otc" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fbeed8"/><stop offset="1" stop-color="#e2c398"/></radialGradient>
   <radialGradient id="g_peb" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#e9e7ef"/><stop offset="1" stop-color="#a9a6b6"/></radialGradient>
   <linearGradient id="g_shell" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd0e1"/><stop offset="1" stop-color="#f08fb6"/></linearGradient>
+  <radialGradient id="g_ot2" cx=".4" cy=".25" r=".95"><stop offset="0" stop-color="#a8774d"/><stop offset=".55" stop-color="#7a4f2f"/><stop offset="1" stop-color="#4f2f1b"/></radialGradient>
+  <radialGradient id="g_otc2" cx=".38" cy=".25" r=".95"><stop offset="0" stop-color="#fff4de"/><stop offset=".55" stop-color="#f0d9b4"/><stop offset="1" stop-color="#d1a971"/></radialGradient>
   <linearGradient id="g_bt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc08a"/><stop offset="1" stop-color="#f0834f"/></linearGradient>
   <radialGradient id="g_glow" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ffd1e0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd1e0" stop-opacity="0"/></radialGradient>
   <linearGradient id="g_vio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8a2f5"/><stop offset="1" stop-color="#6644b0"/></linearGradient></defs>
