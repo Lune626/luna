@@ -128,6 +128,13 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 .rt{flex:1;min-width:0}.rt b{display:block;font-size:15px}.rt small{color:var(--mut);font-size:12px}
 .rb{padding:0 14px 14px;font-size:14px;line-height:1.5}.rb p{margin:0 0 10px}
 .rp{background:#f3eefc;border-radius:12px;padding:9px 11px;font-size:12.5px;color:#5b4a86;line-height:1.45}
+.seg{display:flex;background:#fff;border-radius:16px;padding:4px;margin-top:10px;box-shadow:0 2px 10px #e0507a14}.seg button{flex:1;background:none;border-radius:12px;padding:10px 0;font-weight:600;font-size:14px;color:var(--mut)}.seg button.on{background:linear-gradient(135deg,#ffe3ec,#ffd0e0);color:var(--rose)}
+.moon{background:linear-gradient(160deg,#fff,#f6f0ff)}.mhead{display:flex;gap:14px;align-items:center}.msv{flex:none;filter:drop-shadow(0 4px 8px #34325a40)}
+.mstrip{display:flex;justify-content:space-between;margin-top:14px;background:#fff;border-radius:14px;padding:8px 4px}.ms{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mut)}.ms small{font-size:10px;text-transform:capitalize}
+.mrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.mrow:last-child{border:0}
+.fod,.fc{display:flex;gap:12px;align-items:flex-start}.fod{margin:10px 0}.fod p,.fc p{margin:0;font-size:14.5px;line-height:1.5}.fc{padding:11px 0;border-bottom:1px solid var(--line)}.fc:last-child{border:0}.fc small{font-size:11px}
+.ff{margin-top:14px}.ff p{font-size:14px;line-height:1.45;margin:6px 0}.ff button{background:none;color:var(--rose);font-weight:600;padding:0}
+.mn{position:absolute;left:2px;bottom:2px;width:11px;height:11px;pointer-events:none}.mn svg{width:11px;height:11px;display:block}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .sk{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 4px;font-size:12px;color:var(--ink)}
 .sheet .m3d{width:60px;height:60px}.sk .m3d{width:64px;height:64px;margin:0 auto 2px}.sk .m3d svg{animation:none}
@@ -227,7 +234,7 @@ function render(){
   const M=model();ST=mstate(M);
   const dot=!(S.logs[iso(M.t)]||{}).mood;
   const tab=(k,t)=>`<button class="${view===k?'on':''}" data-v="${k}" aria-label="${t}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><em>${t}</em></button>`;
-  $('nav').innerHTML=`<div class="bar">${tab('home','Accueil')}${tab('cal','Calendrier')}<button class="mid ${view==='chat'?'on':''}" data-v="chat" aria-label="${esc(MN())}"><span class="orb">${mascot(lulMood(M))}${dot?'<b class="nd"></b>':''}</span><em>${esc(MN())}</em></button>${tab('tips','Conseils')}${tab('set','Réglages')}</div>`;
+  $('nav').innerHTML=`<div class="bar">${tab('home','Accueil')}${tab('cal','Calendrier')}<button class="mid ${view==='chat'?'on':''}" data-v="chat" aria-label="${esc(MN())}"><span class="orb">${mascot(lulMood(M))}${dot?'<b class="nd"></b>':''}</span><em>${esc(MN())}</em></button>${tab('tips','Découvrir')}${tab('set','Réglages')}</div>`;
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
   $('app').innerHTML=({home,chat:chatV,cal,tips,set})[view](M);
   bind(M);
@@ -258,6 +265,7 @@ function home(M){
    (M.P.length?`<div class="card"><h2>Historique</h2><div class="hist">${M.P.slice().reverse().slice(0,6).map((p,i,a)=>{
      const n=M.P.indexOf(p),prev=M.P[n-1];
      return `<div><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})}</span><span class="sub">${diff(p.end,p.start)+1} j de règles${prev?' · cycle '+diff(p.start,prev.start)+' j':''}</span></div>`}).join('')}</div></div>`:'')+
+   `<div class="card ff"><b>💡 Le saviez-vous ?</b><p>${factOfDay().t}</p><button id="goCult">Découvrir plus →</button></div>`+
    `<p class="note">Luna fournit des estimations, pas un avis médical. Ne l'utilise pas comme moyen de contraception.</p>`;
 }
 function phName(d,cyc,plen){
@@ -276,7 +284,7 @@ function cal(M){
   const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1,12);
   const off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ts=iso(M.t);
   let pd=0,ld=0;
-  const selUI=`<div class="chips" style="margin-bottom:10px"><button class="chip ${selMode?'on':''}" id="selTog">☑ Sélectionner plusieurs jours</button>${selMode?`<button class="chip m ${rngMode?'on':''}" id="rngTog">↔ Plage</button>`:''}</div>${selMode?`<p class="sub" style="margin:-2px 0 10px">${selSet.size?`<b>${selSet.size}</b> jour${selSet.size>1?'s':''} sélectionné${selSet.size>1?'s':''}`:'Touche les jours à modifier'}${rngMode?' · touche le premier puis le dernier jour':''}</p>`:''}`;
+  const selUI=`<div class="chips" style="margin-bottom:10px"><button class="chip ${selMode?'on':''}" id="selTog">☑ Sélectionner plusieurs jours</button><button class="chip m ${S.moon?'on':''}" id="moonTog">🌙 Lune</button>${selMode?`<button class="chip m ${rngMode?'on':''}" id="rngTog">↔ Plage</button>`:''}</div>${selMode?`<p class="sub" style="margin:-2px 0 10px">${selSet.size?`<b>${selSet.size}</b> jour${selSet.size>1?'s':''} sélectionné${selSet.size>1?'s':''}`:'Touche les jours à modifier'}${rngMode?' · touche le premier puis le dernier jour':''}</p>`:''}`;
   let h=`<div class="cal-h"><button id="prev" aria-label="Mois précédent">‹</button><h2 style="margin:0;text-transform:capitalize">${fmt(cm,{month:'long',year:'numeric'})}</h2><button id="next" aria-label="Mois suivant">›</button></div><div class="grid" id="grid">`;
   ['L','M','M','J','V','S','D'].forEach(x=>h+=`<div class="dow">${x}</div>`);
   for(let i=0;i<off;i++)h+=`<div class="d out"></div>`;
@@ -290,7 +298,7 @@ function cal(M){
     }
     const L=S.logs[k],lg=L&&(L.sym?.length||L.mood||L.note);if(lg)ld++;
     const isT=k===ts;if(isT)c+=' today';if(selSet.has(k))c+=' sel';
-    h+=`<button class="${c}" data-d="${k}" aria-label="${fmt(dt)}">${isT?`<span class="mini">${mascot(lulMood(M))}</span><span class="n">${d}</span>`:d}${badge?`<span class="bdg">${badge}</span>`:''}${lg?'<span class="dot"></span>':''}</button>`;
+    h+=`<button class="${c}" data-d="${k}" aria-label="${fmt(dt)}">${isT?`<span class="mini">${mascot(lulMood(M))}</span><span class="n">${d}</span>`:d}${badge?`<span class="bdg">${badge}</span>`:''}${S.moon?`<span class="mn">${moonSvg(moonAge(dt),11)}</span>`:''}${lg?'<span class="dot"></span>':''}</button>`;
   }
   h+=`</div>`;
   const dn=M.next?diff(M.next.start,M.t):null;
@@ -303,7 +311,7 @@ function cal(M){
    <div><i class="sw" style="background:#d6f1ee"></i><span>Fenêtre fertile</span></div>
    <div><i class="sw" style="background:var(--teal)"></i><span>Ovulation estimée ✨</span></div>
    <div><i class="sw" style="outline:2px solid var(--vio);background:#fff"></i><span>Aujourd'hui <small>(ta mascotte)</small></span></div>
-   <div><i class="sw dotsw"></i><span>Note, symptôme ou humeur</span></div></div>`;
+   <div><i class="sw dotsw"></i><span>Note, symptôme ou humeur</span></div>${S.moon?`<div><span class="sw" style="display:inline-grid;place-items:center">${moonSvg(SYN*.3,20)}</span><span>Phase de la lune</span></div>`:''}</div>`;
   const stats=`<div class="row" style="margin-top:12px"><div class="stat"><b>${pd}</b><span>jour${pd>1?'s':''} de règles</span></div><div class="stat"><b>${ld}</b><span>jour${ld>1?'s':''} noté${ld>1?'s':''}</span></div><div class="stat"><b>${M.cyc} j</b><span>cycle moyen</span></div></div>`;
   return `<h1>Calendrier</h1>${head}${selMode&&selSet.size?`<div class="selbar"><button id="bMark">🩸 Règles</button><button id="bUn">✖ Retirer</button><button id="bNote">✍️ Noter</button><button id="bCancel">Annuler</button></div>`:''}<div class="card">${selUI}${h}<button class="btn alt" id="todayBtn" style="margin-top:12px;padding:9px">Revenir à aujourd'hui</button>${stats}</div><div class="card">${leg}<p class="note" style="margin-top:10px">Touche un jour pour noter tes règles, tes symptômes ou ton humeur. Glisse à gauche ou à droite pour changer de mois. Les prévisions sont des estimations.</p></div>`;
 }
@@ -332,13 +340,86 @@ function remedies(){
   </div>`;
 }
 const today_=()=>today();
+
+// ---------- culture : lune + saviez-vous ----------
+const SYN=29.530588853,EPOCH=Date.UTC(2000,0,6,18,14);
+const moonAge=d=>{let a=((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)-EPOCH)/864e5)%SYN;return a<0?a+SYN:a};
+const MB=[0,1.85,5.54,9.23,12.92,16.61,20.3,23.99,27.68,SYN+1];
+const MPH=[['🌑','Nouvelle lune'],['🌒','Premier croissant'],['🌓','Premier quartier'],['🌔','Lune gibbeuse croissante'],['🌕','Pleine lune'],['🌖','Lune gibbeuse décroissante'],['🌗','Dernier quartier'],['🌘','Dernier croissant']];
+const mIdx=a=>{for(let i=0;i<8;i++)if(a>=MB[i]&&a<MB[i+1])return i;return 0};
+let mid=0;
+function moonSvg(a,size){
+  const id='mn'+(mid++),p=a/SYN,c=Math.cos(2*Math.PI*p),r=46,rx=(r*Math.abs(c)).toFixed(1);
+  const sw=p<.5?(c>0?0:1):(c>0?1:0),big=p<.5?1:0;
+  const d=`M0 -${r}A${r} ${r} 0 0 ${big} 0 ${r}A${rx} ${r} 0 0 ${sw} 0 -${r}z`;
+  const full=Math.abs(p-.5)<.04;
+  return `<svg viewBox="-52 -52 104 104" width="${size}" height="${size}" class="msv" aria-hidden="true"><defs><radialGradient id="${id}g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#f0dc9c"/></radialGradient><clipPath id="${id}c"><path d="${d}"/></clipPath></defs>${full?`<circle r="50" fill="#ffe9a8" opacity=".35"/>`:''}<circle r="${r}" fill="#34325a"/><circle r="${r}" fill="none" stroke="#4a4878" stroke-width="1.5"/><path d="${d}" fill="url(#${id}g)"/><g clip-path="url(#${id}c)" opacity=".55"><circle cx="-14" cy="-16" r="8" fill="#e2cf8a"/><circle cx="16" cy="8" r="11" fill="#e2cf8a"/><circle cx="-8" cy="26" r="6" fill="#e2cf8a"/><circle cx="26" cy="-22" r="5" fill="#e2cf8a"/></g></svg>`;
+}
+const MIDEA=["Moment idéal pour te poser et écrire une intention douce pour le mois qui vient.","Une envie de commencer quelque chose de petit ? C'est le bon moment pour un premier pas.","Une envie de commencer quelque chose de petit ? C'est le bon moment pour un premier pas.","Une envie de commencer quelque chose de petit ? C'est le bon moment pour un premier pas.","Fais le point : qu'est-ce qui s'est bien passé ce mois-ci ? Un petit merci à toi-même.","Ralentis, range, lâche ce qui pèse. Une soirée tranquille te fera du bien.","Ralentis, range, lâche ce qui pèse. Une soirée tranquille te fera du bien.","Ralentis, range, lâche ce qui pèse. Une soirée tranquille te fera du bien."];
+const FACTS=[
+ {c:'Corps',i:'💪',t:"L'utérus est un muscle. Pendant les règles, il se contracte grâce à des substances appelées prostaglandines : ce sont elles qui provoquent les crampes."},
+ {c:'Corps',i:'🩸',t:"Les règles ne sont pas du « sang sale » : c'est un mélange de sang, de mucus et de morceaux de la muqueuse de l'utérus (l'endomètre), qui se renouvelle à chaque cycle."},
+ {c:'Corps',i:'🥄',t:"On perd en moyenne 30 à 40 ml de sang pendant les règles, soit 2 à 3 cuillères à soupe. Ça paraît toujours beaucoup plus !"},
+ {c:'Corps',i:'📆',t:"Un cycle « normal » dure entre 21 et 35 jours chez l'adulte. Le fameux cycle de 28 jours n'est qu'une moyenne : seule une minorité l'a mois après mois."},
+ {c:'Corps',i:'🔬',t:"L'ovule est la plus grosse cellule du corps humain : environ 0,1 mm, à peine visible à l'œil nu."},
+ {c:'Corps',i:'🥚',t:"On naît avec tous ses ovocytes : plusieurs centaines de milliers, jusqu'à 1 à 2 millions à la naissance. Seuls 400 à 500 environ seront libérés lors des ovulations d'une vie."},
+ {c:'Corps',i:'⏳',t:"En moyenne, on a ses règles pendant près de 40 ans, soit environ 400 à 450 cycles dans une vie."},
+ {c:'Corps',i:'👭',t:"L'idée que les règles « se synchronisent » entre amies, popularisée dans les années 1970, n'a pas été confirmée par les études récentes : c'est surtout une impression liée au hasard."},
+ {c:'Corps',i:'🧪',t:"Les hormones du cycle (œstrogènes, progestérone) influencent aussi le sommeil, l'appétit, la température du corps et l'humeur. Ta fatigue avant les règles a donc une vraie explication."},
+ {c:'Corps',i:'🌡️',t:"La température du corps augmente d'environ 0,3 à 0,5 °C après l'ovulation. Certaines personnes la mesurent chaque matin pour repérer leur ovulation."},
+ {c:'Histoire',i:'🩹',t:"Les serviettes jetables viennent de la guerre : pendant la Première Guerre mondiale, des infirmières ont détourné de la cellulose utilisée pour les pansements. Les premières serviettes jetables ont été vendues en 1920."},
+ {c:'Histoire',i:'📦',t:"Le tampon avec applicateur en carton a été breveté en 1931 par le médecin américain Earle Haas. La marque Tampax est née en 1936."},
+ {c:'Histoire',i:'💊',t:"En France, la loi Neuwirth de 1967 a autorisé la contraception, ouvrant la voie à la pilule."},
+ {c:'Histoire',i:'⚖️',t:"La loi Veil, adoptée en 1975 après un débat parlementaire houleux, a autorisé l'interruption volontaire de grossesse (IVG) en France."},
+ {c:'Histoire',i:'🗳️',t:"Les Françaises ont voté pour la première fois en 1945, après une ordonnance de 1944 leur accordant le droit de vote."},
+ {c:'Histoire',i:'⚛️',t:"Marie Curie est la seule personne à avoir reçu deux prix Nobel dans deux sciences différentes : la physique (1903) et la chimie (1911)."},
+ {c:'Histoire',i:'💻',t:"Ada Lovelace (1815-1852) est considérée comme l'autrice du premier algorithme conçu pour une machine, bien avant l'existence des ordinateurs."},
+ {c:'Histoire',i:'🧬',t:"Rosalind Franklin a réalisé la célèbre « photo 51 », une image par rayons X qui a joué un rôle clé dans la découverte de la structure de l'ADN."},
+ {c:'Histoire',i:'🧾',t:"En France, la TVA sur les protections périodiques est passée de 20 % à 5,5 % en 2016, après une mobilisation contre la « taxe tampon »."},
+ {c:'Histoire',i:'📚',t:"Pendant des siècles, certains savants ont écrit que les règles rendaient les femmes « impures ». La science moderne a démonté ces idées : les règles sont un processus normal et sain."},
+ {c:'Monde',i:'📅',t:"Le 28 mai est la Journée mondiale de l'hygiène menstruelle : le 28 pour un cycle moyen de 28 jours, et le 5e mois de l'année pour des règles qui durent environ 5 jours."},
+ {c:'Monde',i:'🏴',t:"L'Écosse est devenue en 2020 le premier pays au monde à voter une loi garantissant l'accès gratuit aux protections périodiques pour toutes."},
+ {c:'Monde',i:'🌅',t:"Chez les Apaches, une grande cérémonie de passage appelée « Sunrise Ceremony » célèbre l'entrée des filles dans l'âge adulte."},
+ {c:'Monde',i:'🎒',t:"Dans le monde, des millions de filles manquent l'école pendant leurs règles faute de protections ou de toilettes adaptées : c'est ce qu'on appelle la précarité menstruelle."},
+ {c:'Monde',i:'🌍',t:"Le 8 mars, Journée internationale des droits des femmes, a été officialisé par l'ONU en 1977."},
+ {c:'Lune',i:'🔤',t:"Les mots « mois » et « lune » sont de la même famille : en latin mensis, en grec mênê (la lune), en anglais month et moon."},
+ {c:'Lune',i:'🗓️',t:"La lunaison, le temps entre deux nouvelles lunes, dure environ 29,5 jours. Les calendriers musulman, hébraïque et chinois sont (en partie) fondés sur elle."},
+ {c:'Lune',i:'🙂',t:"On voit toujours la même face de la Lune depuis la Terre : elle tourne sur elle-même en même temps qu'elle tourne autour de nous."},
+ {c:'Lune',i:'📏',t:"La Lune s'éloigne de la Terre d'environ 3,8 cm par an, à peu près la vitesse à laquelle poussent les ongles."},
+ {c:'Lune',i:'🦴',t:"Certains chercheurs pensent que des os entaillés, vieux de dizaines de milliers d'années, servaient à compter les jours des phases de la Lune."},
+ {c:'Lune',i:'🌙',t:"Le lien entre la lune et le cycle menstruel n'est pas démontré : les études donnent des résultats contradictoires. Comparer ses règles à la lune reste un jeu d'observation, sans valeur médicale."}
+];
+const dayN=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const factOfDay=()=>FACTS[dayN(today())%FACTS.length];
+let tipsTab='conseils',factF='Tous',factN=0;
+function cultureV(M){
+  const t=M.t,a=moonAge(t),i=mIdx(a),ill=Math.round((1-Math.cos(2*Math.PI*a/SYN))/2*100);
+  const toFull=Math.round((14.765-a+SYN)%SYN),toNew=Math.round((SYN-a)%SYN);
+  const strip=[0,1,2,3,4,5,6].map(n=>{const d=add(t,n),b=moonAge(d);return `<div class="ms"><small>${fmt(d,{weekday:'short'}).replace('.','')}</small>${moonSvg(b,30)}<small>${d.getDate()}</small></div>`}).join('');
+  const hist=M.P.slice(-6).reverse().map(p=>{const b=mIdx(moonAge(p.start));return `<div class="mrow"><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})}</span><span>${MPH[b][0]} ${MPH[b][1]}</span></div>`}).join('');
+  const fo=factOfDay(),list=FACTS.filter(f=>factF==='Tous'||f.c===factF);
+  const cats=['Tous','Corps','Histoire','Monde','Lune'];
+  return `<div class="card moon"><div class="mhead">${moonSvg(a,96)}<div><h2 style="margin:0">${MPH[i][0]} ${MPH[i][1]}</h2><p class="sub">Éclairée à ${ill} %</p><p class="sub" style="margin-top:6px">🌕 Pleine lune dans <b>${toFull} j</b><br>🌑 Nouvelle lune dans <b>${toNew} j</b></p></div></div>
+   <div class="mstrip">${strip}</div>
+   <div class="soft" style="margin-top:12px"><b>Idée du jour</b><br>${MIDEA[i]}</div>
+   <p class="note">Pour le plaisir : la lune n'influence pas ton cycle, aucun lien n'est démontré. Elle accompagne les humains depuis toujours, alors pourquoi pas s'en inspirer pour se poser un peu ?</p></div>
+   ${M.P.length?`<div class="card"><h2>Mes règles et la lune</h2><p class="sub">À quelle phase de lune ont commencé tes derniers cycles ? Observe par toi-même.</p><div class="hist" style="margin-top:8px">${hist}</div></div>`:''}
+   <div class="card"><h2>💡 Le saviez-vous ?</h2><div class="fod"><span class="ri">${fo.i}</span><p>${fo.t}</p></div><small class="sub">Fait du jour · ${fo.c}</small></div>
+   <div class="card"><h2>Toutes les anecdotes</h2><div class="qr" style="margin-top:8px">${cats.map(c=>`<button class="chip ${factF===c?'on':''}" data-ff="${c}">${c}</button>`).join('')}</div>
+   ${list.map(f=>`<div class="fc"><span class="ri">${f.i}</span><div><small class="sub">${f.c}</small><p>${f.t}</p></div></div>`).join('')}</div>`;
+}
 function tips(M){
   const ph=phase(M),k=ph?ph.k:'none';
   const sec=(t,a)=>`<div class="card"><h2>${t}</h2>${a.map(x=>`<div class="tip">${x}</div>`).join('')}</div>`;
-  return `<h1>Conseils</h1><p class="sub">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
-    sec('Pour toi en ce moment',TIPS[k])+remedies()+
+  const seg=`<div class="seg">${[['conseils','Conseils'],['remedes','Remèdes'],['culture','Culture']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
+  let body;
+  if(tipsTab==='remedes')body=remedies();
+  else if(tipsTab==='culture')body=cultureV(M);
+  else body=`<p class="sub" style="margin-top:12px">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
+    sec('Pour toi en ce moment',TIPS[k])+
     sec('Quand consulter ?',["Règles très abondantes (protection saturée en moins d'1 h – 2 h) ou caillots volumineux.","Douleurs qui t'empêchent de vivre normalement (possible endométriose).","Cycles très irréguliers (< 21 j ou > 35 j) ou absence de règles depuis plus de 3 mois.","Saignements entre les règles ou après les rapports.","Fièvre, malaise ou éruption avec un tampon : retire-le et consulte en urgence (choc toxique)."])+
     sec('Les phases du cycle',["<b>Menstruation</b> : les règles, jours 1 à 5 environ.","<b>Phase folliculaire</b> : juste après les règles, le corps prépare un ovule et l'énergie monte.","<b>Ovulation</b> : libération de l'ovule, ~14 jours avant les prochaines règles.","<b>Phase lutéale</b> : après l'ovulation, le corps se prépare aux prochaines règles. Tu peux être plus fatiguée ou plus sensible."]);
+  return `<h1>Découvrir</h1>${seg}${body}`;
 }
 function set(M){
   return `<h1>Réglages</h1><div class="card"><h2>Ma mascotte</h2><p class="sub">Choisis ton petit compagnon et donne-lui un nom 💕</p>
@@ -616,6 +697,7 @@ function bind(M){
     q('#logToday').onclick=()=>openDay(iso(M.t));
     q('#mpet').onclick=()=>{const e=q('#mpet svg');e.style.animation='none';void e.getBoundingClientRect();e.style.animation='hop .5s';q('#bub').textContent=pick(CUTE)};
     q('#hideT')&&(q('#hideT').onclick=()=>{S.hideFor=iso(M.last.start);save();render()});
+    q('#goCult')&&(q('#goCult').onclick=()=>{view='tips';tipsTab='culture';render();scrollTo(0,0)});
     q('#goChat').onclick=()=>{view='chat';render();scrollTo(0,0)};
     document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{logToday({mood:b.dataset.ci});render()});
   }
@@ -624,6 +706,8 @@ function bind(M){
     q('#sf').onsubmit=e=>{e.preventDefault();const v=q('#ci').value.trim();if(v)say(v)};
   }
   if(view==='tips'){
+    document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tipsTab=b.dataset.tt;render();scrollTo(0,0)});
+    document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{factF=b.dataset.ff;render()});
     document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{remF=b.dataset.rf;remOpen=null;render()});
     document.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{remOpen=remOpen===b.dataset.rem?null:b.dataset.rem;render()});
   }
@@ -639,6 +723,7 @@ function bind(M){
       if(rngMode&&lastSel&&lastSel!==k){let a=D(lastSel),z=D(k);if(a>z)[a,z]=[z,a];for(let d=a;diff(z,d)>=0;d=add(d,1))selSet.add(iso(d));lastSel=null}
       else{selSet.has(k)?selSet.delete(k):selSet.add(k);lastSel=k}
       render()});
+    q('#moonTog').onclick=()=>{S.moon=!S.moon;save();render()};
     q('#selTog').onclick=()=>{selMode=!selMode;selSet.clear();lastSel=null;rngMode=false;render()};
     q('#rngTog')&&(q('#rngTog').onclick=()=>{rngMode=!rngMode;lastSel=null;render()});
     const done=()=>{selSet.clear();selMode=false;rngMode=false;lastSel=null;save();render()};
