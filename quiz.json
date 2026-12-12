@@ -1,0 +1,134 @@
+[
+ {
+  "id": "uterus",
+  "c": "Corps",
+  "q": "Quel muscle se contracte pendant les règles et provoque les crampes ?",
+  "r": "L'utérus",
+  "w": [
+   "Le diaphragme",
+   "La vessie"
+  ],
+  "e": "L'utérus est un muscle : ses contractions, liées à des substances appelées prostaglandines, provoquent les crampes."
+ },
+ {
+  "id": "cycle",
+  "c": "Corps",
+  "q": "Combien dure un cycle « normal » chez l'adulte ?",
+  "r": "21 à 35 jours",
+  "w": [
+   "Exactement 28 jours",
+   "14 à 18 jours"
+  ],
+  "e": "28 jours n'est qu'une moyenne : seule une minorité a un cycle identique chaque mois."
+ },
+ {
+  "id": "ovule",
+  "c": "Corps",
+  "q": "Quelle est la plus grosse cellule du corps humain ?",
+  "r": "L'ovule",
+  "w": [
+   "Le globule rouge",
+   "Le neurone"
+  ],
+  "e": "L'ovule mesure environ 0,1 mm, à peine visible à l'œil nu."
+ },
+ {
+  "id": "sang",
+  "c": "Corps",
+  "q": "D'où vient le sang des règles ?",
+  "r": "De la muqueuse de l'utérus (l'endomètre)",
+  "w": [
+   "D'une blessure interne",
+   "Des reins"
+  ],
+  "e": "L'endomètre s'épaissit à chaque cycle, puis s'évacue s'il n'y a pas de grossesse."
+ },
+ {
+  "id": "enceinte",
+  "c": "Mythes",
+  "q": "Peut-on tomber enceinte pendant les règles ?",
+  "r": "Oui, c'est rare mais possible",
+  "w": [
+   "Non, jamais",
+   "Seulement le premier jour"
+  ],
+  "e": "Les spermatozoïdes vivent jusqu'à 5 jours et les cycles varient : le risque existe, surtout si les règles sont courtes."
+ },
+ {
+  "id": "tampon",
+  "c": "Bien-être",
+  "q": "Combien de temps au maximum peut-on garder un tampon ?",
+  "r": "8 heures",
+  "w": [
+   "24 heures",
+   "3 jours"
+  ],
+  "e": "Au-delà, le risque de syndrome de choc toxique augmente. Change-le toutes les 4 à 8 heures."
+ },
+ {
+  "id": "veil",
+  "c": "Histoire",
+  "q": "Quelle loi a autorisé l'IVG en France ?",
+  "r": "La loi Veil (1975)",
+  "w": [
+   "La loi Neuwirth (1967)",
+   "La loi sur le vote (1944)"
+  ],
+  "e": "Portée par Simone Veil, elle a été adoptée après un débat parlementaire houleux."
+ },
+ {
+  "id": "neuwirth",
+  "c": "Histoire",
+  "q": "En quelle année la loi Neuwirth sur la contraception a-t-elle été votée en France ?",
+  "r": "1967",
+  "w": [
+   "1945",
+   "1975"
+  ],
+  "e": "Elle a autorisé la contraception, ouvrant la voie à la pilule."
+ },
+ {
+  "id": "curie",
+  "c": "Histoire",
+  "q": "Qui a reçu deux prix Nobel dans deux sciences différentes ?",
+  "r": "Marie Curie",
+  "w": [
+   "Rosalind Franklin",
+   "Ada Lovelace"
+  ],
+  "e": "Physique en 1903, chimie en 1911."
+ },
+ {
+  "id": "hygiene",
+  "c": "Monde",
+  "q": "Quelle est la date de la Journée mondiale de l'hygiène menstruelle ?",
+  "r": "Le 28 mai",
+  "w": [
+   "Le 8 mars",
+   "Le 1er janvier"
+  ],
+  "e": "Le 28 pour un cycle moyen de 28 jours, le 5e mois pour des règles de 5 jours environ."
+ },
+ {
+  "id": "lunaison",
+  "c": "Lune",
+  "q": "Combien dure une lunaison ?",
+  "r": "Environ 29,5 jours",
+  "w": [
+   "Exactement 28 jours",
+   "365 jours"
+  ],
+  "e": "C'est le temps entre deux nouvelles lunes. On le confond souvent avec le cycle de 28 jours : c'est une coïncidence."
+ },
+ {
+  "id": "lune-cycle",
+  "c": "Lune",
+  "q": "La lune influence-t-elle le cycle menstruel ?",
+  "r": "Aucun lien n'est démontré",
+  "w": [
+   "Oui, c'est prouvé",
+   "Oui, seulement la pleine lune"
+  ],
+  "e": "Les études donnent des résultats contradictoires : comparer ses règles à la lune reste un jeu d'observation."
+ }
+]

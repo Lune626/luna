@@ -417,74 +417,34 @@ const FACTS=[
 ];
 const dayN=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const factOfDay=()=>FACTS[weekIdx()%FACTS.length];
-const QUIZ=[
-["Quel muscle se contracte pendant les règles et provoque les crampes ?","L'utérus","Le diaphragme","La vessie","L'utérus est un muscle : ses contractions, liées à des substances appelées prostaglandines, provoquent les crampes.","Corps"],
-["Combien de sang perd-on en moyenne pendant des règles ?","30 à 40 ml (2 à 3 cuillères à soupe)","Environ 1 litre","Environ 300 ml","Ça paraît beaucoup plus, mais c'est peu. Au-delà de 80 ml, on parle de règles abondantes.","Corps"],
-["Combien dure un cycle « normal » chez l'adulte ?","21 à 35 jours","Exactement 28 jours","14 à 18 jours","28 jours n'est qu'une moyenne : seule une minorité a un cycle identique chaque mois.","Corps"],
-["Quelle est la plus grosse cellule du corps humain ?","L'ovule","Le globule rouge","Le neurone","L'ovule mesure environ 0,1 mm, à peine visible à l'œil nu.","Corps"],
-["Quand se forment la plupart des ovocytes ?","Avant la naissance","À la puberté","Chaque mois","On naît avec ses ovocytes. Il en reste plusieurs centaines de milliers à la puberté, et seuls 400 à 500 environ seront libérés au cours d'une vie.","Corps"],
-["Combien de cycles a-t-on environ dans une vie ?","400 à 450","50","1 000","Avec des règles pendant près de 40 ans, cela fait de 400 à 450 cycles, sauf grossesses ou contraception.","Corps"],
-["Les règles des amies se synchronisent-elles vraiment ?","Non, ce n'est pas démontré","Oui, toujours","Oui, mais seulement entre sœurs","Cette idée date des années 1970, mais les études récentes ne la confirment pas : c'est surtout une impression liée au hasard.","Mythes"],
-["Après l'ovulation, la température du corps…","Augmente d'environ 0,3 à 0,5 °C","Baisse de 2 °C","Ne change jamais","Cette petite hausse est utilisée par certaines personnes pour repérer leur ovulation.","Corps"],
-["Quelle hormone augmente surtout après l'ovulation ?","La progestérone","L'insuline","La mélatonine","La progestérone peut rendre plus somnolente et plus sensible avant les règles.","Corps"],
-["D'où vient le sang des règles ?","De la muqueuse de l'utérus (l'endomètre)","D'une blessure interne","Des reins","L'endomètre s'épaissit à chaque cycle, puis s'évacue s'il n'y a pas de grossesse.","Corps"],
-["Quand ovule-t-on en général dans un cycle de 28 jours ?","Vers le 14e jour","Le 1er jour","Le 25e jour","L'ovulation a lieu environ 14 jours avant les règles suivantes, avec des variations d'un cycle à l'autre.","Corps"],
-["Combien de temps un ovule peut-il être fécondé après l'ovulation ?","12 à 24 heures environ","5 jours","2 semaines","L'ovule vit très peu de temps, contrairement aux spermatozoïdes.","Corps"],
-["Combien de temps les spermatozoïdes peuvent-ils survivre dans le corps ?","Jusqu'à 5 jours","1 heure","2 semaines","C'est pour cela que la fenêtre fertile dure environ 6 jours.","Corps"],
-["Quel geste soulage souvent les crampes ?","La chaleur sur le ventre","Un bain glacé","Rester immobile toute la journée","Bouillotte, bain tiède ou coussin chauffant détendent le muscle de l'utérus.","Bien-être"],
-["Quel nutriment aide à absorber le fer des aliments ?","La vitamine C","Le calcium","Le sucre","Associe par exemple des lentilles et un agrume. Le thé et le café, eux, réduisent l'absorption du fer.","Bien-être"],
-["Quel aliment contient beaucoup de fer ?","Les lentilles","La laitue","Le riz blanc","Lentilles, pois chiches, épinards, tofu ou viande rouge aident à compenser le fer perdu pendant les règles.","Bien-être"],
-["Quelle plante est souvent utilisée en tisane contre les nausées ?","Le gingembre","Le café","Le sucre","Le gingembre est un grand classique, à demander à un·e professionnel·le en cas de grossesse ou de traitement.","Bien-être"],
-["Le sport pendant les règles est…","Possible et souvent bénéfique","Interdit","Dangereux","Une activité douce (marche, yoga) peut même soulager les crampes. Écoute ton corps.","Bien-être"],
-["Combien de temps au maximum peut-on garder un tampon ?","8 heures","24 heures","3 jours","Au-delà, le risque de syndrome de choc toxique augmente. Change-le toutes les 4 à 8 heures.","Bien-être"],
-["Une coupe menstruelle se vide et se rince…","Au plus toutes les 12 heures","Une fois par semaine","Jamais","Elle se réutilise pendant plusieurs années, ce qui limite les déchets.","Bien-être"],
-["Peut-on tomber enceinte pendant les règles ?","Oui, c'est rare mais possible","Non, jamais","Seulement le premier jour","Les spermatozoïdes vivent jusqu'à 5 jours et les cycles varient : le risque existe, surtout si les règles sont courtes.","Mythes"],
-["Prendre un bain pendant les règles est…","Sans danger","Dangereux","Interdit","C'est un vieux mythe : le bain est même souvent apaisant.","Mythes"],
-["Les règles sont-elles « sales » ?","Non, c'est un processus naturel et sain","Oui","Seulement les premiers jours","Pendant des siècles, ce préjugé a existé. La science montre qu'il n'a aucun fondement.","Mythes"],
-["Le premier jour des règles correspond…","Au premier jour du cycle","À l'ovulation","À la phase lutéale","Un cycle se compte du premier jour des règles jusqu'à la veille des règles suivantes.","Corps"],
-["En quelle année la loi Neuwirth sur la contraception a-t-elle été votée en France ?","1967","1945","1975","Elle a autorisé la contraception, ouvrant la voie à la pilule.","Histoire"],
-["Quelle loi a autorisé l'IVG en France ?","La loi Veil (1975)","La loi Neuwirth (1967)","La loi sur le vote (1944)","Portée par Simone Veil, elle a été adoptée après un débat parlementaire houleux.","Histoire"],
-["En quelle année les Françaises ont-elles voté pour la première fois ?","1945","1900","1968","Le droit de vote leur avait été accordé par une ordonnance de 1944.","Histoire"],
-["Qui a reçu deux prix Nobel dans deux sciences différentes ?","Marie Curie","Rosalind Franklin","Ada Lovelace","Physique en 1903, chimie en 1911.","Histoire"],
-["Qui est considérée comme l'autrice du premier algorithme pour machine ?","Ada Lovelace","Marie Curie","Simone Veil","Elle a écrit un algorithme pour la machine analytique de Babbage, bien avant l'existence des ordinateurs.","Histoire"],
-["D'où viennent les premières serviettes jetables ?","De la cellulose des pansements de guerre","D'un papier de bureau","Du coton de matelas","Pendant la Première Guerre mondiale, des infirmières ont détourné ce matériau. Les premières serviettes jetables ont été vendues en 1920.","Histoire"],
-["Quelle marque est née en 1936 pour le tampon avec applicateur en carton ?","Tampax","Kotex","Nana","Le tampon avec applicateur a été breveté en 1931 par Earle Haas, puis la marque Tampax est née en 1936.","Histoire"],
-["À quel taux la TVA sur les protections périodiques est-elle passée en France en 2016 ?","5,5 %","0 %","10 %","Elle est descendue de 20 % à 5,5 % après la mobilisation contre la « taxe tampon ».","Histoire"],
-["Rosalind Franklin a contribué à découvrir la structure de…","L'ADN","L'atome","La pénicilline","Sa « photo 51 », prise par rayons X, a été un élément clé de cette découverte.","Histoire"],
-["Quelle est la date de la Journée mondiale de l'hygiène menstruelle ?","Le 28 mai","Le 8 mars","Le 1er janvier","Le 28 pour un cycle moyen de 28 jours, le 5e mois pour des règles de 5 jours environ.","Monde"],
-["Quel pays a voté en 2020 une loi garantissant l'accès gratuit aux protections pour toutes ?","L'Écosse","La France","Le Japon","L'Écosse a été le premier pays au monde à le faire.","Monde"],
-["Comment appelle-t-on le manque d'accès aux protections, à l'eau ou à l'information sur les règles ?","La précarité menstruelle","L'aménorrhée","La dysménorrhée","Elle touche des millions de filles et de femmes, y compris en France.","Monde"],
-["Quelle journée a été officialisée par l'ONU en 1977 ?","Le 8 mars, droits des femmes","Le 1er mai","Le 14 juillet","C'est la Journée internationale des droits des femmes.","Monde"],
-["Comment s'appelle la cérémonie de passage des jeunes filles apaches ?","Sunrise Ceremony","Quinceañera","Bat-mitzvah","Dans de nombreuses cultures, les premières règles sont célébrées par une fête ou un rituel.","Monde"],
-["Combien dure une lunaison ?","Environ 29,5 jours","Exactement 28 jours","365 jours","C'est le temps entre deux nouvelles lunes. On le confond souvent avec le cycle de 28 jours : c'est une coïncidence.","Lune"],
-["Quels mots sont de la même famille ?","Mois et lune","Mois et soleil","Lune et semaine","Latin mensis, grec mênê (la lune), anglais month et moon : le mois est né de la lune.","Lune"],
-["Quelle face de la Lune voit-on depuis la Terre ?","Toujours la même","Une différente chaque nuit","Les deux en alternance","La Lune tourne sur elle-même en même temps qu'autour de nous.","Lune"],
-["De combien la Lune s'éloigne-t-elle de la Terre chaque année ?","Environ 3,8 cm","Environ 38 mètres","Environ 3,8 km","À peu près la vitesse à laquelle poussent les ongles.","Lune"],
-["La lune influence-t-elle le cycle menstruel ?","Aucun lien n'est démontré","Oui, c'est prouvé","Oui, seulement la pleine lune","Les études donnent des résultats contradictoires : comparer ses règles à la lune reste un jeu d'observation.","Lune"],
-["Quelle phase voit-on quand la Lune est entre la Terre et le Soleil ?","La nouvelle lune","La pleine lune","Le dernier quartier","La face éclairée est alors tournée vers l'autre côté : on ne voit pas la Lune.","Lune"],
-["Que signifie « dysménorrhée » ?","Des règles douloureuses","L'absence de règles","Des règles très abondantes","Quand la douleur est forte ou invalidante, il faut en parler à un·e médecin.","Corps"],
-["Que signifie « aménorrhée » ?","L'absence de règles","Des règles douloureuses","Un cycle court","Elle est normale pendant une grossesse ou après la ménopause. Sinon, c'est un motif de consultation.","Corps"],
-["Quels organes produisent surtout les œstrogènes et la progestérone ?","Les ovaires","Le foie","L'estomac","Ces hormones rythment le cycle et influencent aussi l'humeur et le sommeil.","Corps"],
-["Combien durent en général les règles ?","3 à 7 jours","1 jour","14 jours","Moins de 2 jours ou plus de 7 jours de façon répétée peut justifier un avis médical.","Corps"],
-["À quel âge arrivent en moyenne les premières règles en France ?","Vers 12 ans et demi","Vers 8 ans","Vers 17 ans","Avec de grandes variations normales d'une personne à l'autre.","Corps"],
-["À quel âge survient en moyenne la ménopause ?","Vers 51 ans","Vers 35 ans","Vers 65 ans","On la confirme après 12 mois consécutifs sans règles.","Corps"],
-["Comment s'appelle le moment où l'ovule est libéré par l'ovaire ?","L'ovulation","La menstruation","La fécondation","L'ovulation a lieu environ au milieu du cycle. La fécondation, elle, n'a lieu que si un spermatozoïde rencontre l'ovule.","Corps"],
-["Quel signe doit pousser à consulter ?","Des douleurs qui empêchent de vivre normalement","Avoir ses règles le matin","Un cycle de 29 jours","Des douleurs invalidantes, des règles très abondantes ou des saignements entre les règles méritent un avis médical.","Bien-être"]
-];
+let QUIZ=[{"id": "uterus", "c": "Corps", "q": "Quel muscle se contracte pendant les règles et provoque les crampes ?", "r": "L'utérus", "w": ["Le diaphragme", "La vessie"], "e": "L'utérus est un muscle : ses contractions, liées à des substances appelées prostaglandines, provoquent les crampes."}, {"id": "cycle", "c": "Corps", "q": "Combien dure un cycle « normal » chez l'adulte ?", "r": "21 à 35 jours", "w": ["Exactement 28 jours", "14 à 18 jours"], "e": "28 jours n'est qu'une moyenne : seule une minorité a un cycle identique chaque mois."}, {"id": "ovule", "c": "Corps", "q": "Quelle est la plus grosse cellule du corps humain ?", "r": "L'ovule", "w": ["Le globule rouge", "Le neurone"], "e": "L'ovule mesure environ 0,1 mm, à peine visible à l'œil nu."}, {"id": "sang", "c": "Corps", "q": "D'où vient le sang des règles ?", "r": "De la muqueuse de l'utérus (l'endomètre)", "w": ["D'une blessure interne", "Des reins"], "e": "L'endomètre s'épaissit à chaque cycle, puis s'évacue s'il n'y a pas de grossesse."}, {"id": "enceinte", "c": "Mythes", "q": "Peut-on tomber enceinte pendant les règles ?", "r": "Oui, c'est rare mais possible", "w": ["Non, jamais", "Seulement le premier jour"], "e": "Les spermatozoïdes vivent jusqu'à 5 jours et les cycles varient : le risque existe, surtout si les règles sont courtes."}, {"id": "tampon", "c": "Bien-être", "q": "Combien de temps au maximum peut-on garder un tampon ?", "r": "8 heures", "w": ["24 heures", "3 jours"], "e": "Au-delà, le risque de syndrome de choc toxique augmente. Change-le toutes les 4 à 8 heures."}, {"id": "veil", "c": "Histoire", "q": "Quelle loi a autorisé l'IVG en France ?", "r": "La loi Veil (1975)", "w": ["La loi Neuwirth (1967)", "La loi sur le vote (1944)"], "e": "Portée par Simone Veil, elle a été adoptée après un débat parlementaire houleux."}, {"id": "neuwirth", "c": "Histoire", "q": "En quelle année la loi Neuwirth sur la contraception a-t-elle été votée en France ?", "r": "1967", "w": ["1945", "1975"], "e": "Elle a autorisé la contraception, ouvrant la voie à la pilule."}, {"id": "curie", "c": "Histoire", "q": "Qui a reçu deux prix Nobel dans deux sciences différentes ?", "r": "Marie Curie", "w": ["Rosalind Franklin", "Ada Lovelace"], "e": "Physique en 1903, chimie en 1911."}, {"id": "hygiene", "c": "Monde", "q": "Quelle est la date de la Journée mondiale de l'hygiène menstruelle ?", "r": "Le 28 mai", "w": ["Le 8 mars", "Le 1er janvier"], "e": "Le 28 pour un cycle moyen de 28 jours, le 5e mois pour des règles de 5 jours environ."}, {"id": "lunaison", "c": "Lune", "q": "Combien dure une lunaison ?", "r": "Environ 29,5 jours", "w": ["Exactement 28 jours", "365 jours"], "e": "C'est le temps entre deux nouvelles lunes. On le confond souvent avec le cycle de 28 jours : c'est une coïncidence."}, {"id": "lune-cycle", "c": "Lune", "q": "La lune influence-t-elle le cycle menstruel ?", "r": "Aucun lien n'est démontré", "w": ["Oui, c'est prouvé", "Oui, seulement la pleine lune"], "e": "Les études donnent des résultats contradictoires : comparer ses règles à la lune reste un jeu d'observation."}];
+try{const c=JSON.parse(localStorage.getItem('luna-quiz')||'null');if(Array.isArray(c)&&c.length)QUIZ=c}catch(e){}
+if(S.qzv!==2){S.qz={};S.qzv=2;save()}
 const weekIdx=()=>Math.floor((dayN(today())+3)/7);
 let bonusQ=null;
-const qOrder=id=>{const r=id%3;let o=[0,1,2].map(i=>(i+r)%3);if(id%2)o.reverse();return o};
+const qOrder=n=>{const r=n%3;let o=[0,1,2].map(i=>(i+r)%3);if(n%2)o.reverse();return o};
+const qDone=id=>(S.qz||{})[id]!==undefined&&(S.qz||{})[id]!==null;
+function weeklyQ(){
+  const w=weekIdx();
+  if(S.qweek&&S.qweek.w===w&&QUIZ.some(x=>x.id===S.qweek.id))return S.qweek.id;
+  let id=null;for(let k=0;k<QUIZ.length;k++){const x=QUIZ[(w+k)%QUIZ.length];if(!qDone(x.id)){id=x.id;break}}
+  S.qweek={w,id};save();return id;
+}
 function quizCard(M){
-  const id=bonusQ!==null?bonusQ:weekIdx()%QUIZ.length,Q=QUIZ[id],opts=[Q[1],Q[2],Q[3]],sel=(S.qz||{})[id],done=sel!==undefined&&sel!==null;
   const all=Object.values(S.qz||{}),good=all.filter(v=>v===0).length;
+  const score=`<small class="sub">${all.length?`Score : ${good} bonne${good>1?'s':''} réponse${good>1?'s':''} sur ${all.length}`:'Réponds pour démarrer ton score'}</small>`;
+  const id=bonusQ!==null?bonusQ:weeklyQ();
+  const Q=QUIZ.find(x=>x.id===id);
+  if(!Q)return `<div class="card quiz"><h2>🧠 Quiz de la semaine</h2><p class="qq">Tu as répondu à toutes les questions pour le moment 🎉</p><p class="sub">De nouvelles questions arrivent bientôt. En attendant, découvre les anecdotes plus bas.</p><div class="qf">${score}</div></div>`;
+  const n=QUIZ.indexOf(Q),opts=[Q.r,Q.w[0],Q.w[1]],sel=(S.qz||{})[Q.id],done=qDone(Q.id),ok=done&&sel===0;
+  const more=QUIZ.some(x=>!qDone(x.id)&&x.id!==Q.id);
   const mon=add(M.t,-((M.t.getDay()+6)%7));
-  const ok=done&&sel===0;
-  return `<div class="card quiz"><div class="qh"><h2>🧠 ${bonusQ!==null?'Question bonus':'Quiz de la semaine'}</h2><span class="pill">${Q[5]}</span></div>
+  return `<div class="card quiz"><div class="qh"><h2>🧠 ${bonusQ!==null?'Question bonus':'Quiz de la semaine'}</h2><span class="pill">${esc(Q.c)}</span></div>
    ${bonusQ===null?`<p class="sub">Semaine du ${fmt(mon)}</p>`:''}
-   <p class="qq">${Q[0]}</p>
-   ${qOrder(id).map(o=>`<button class="qo ${done?(o===0?'ok':(o===sel?'ko':'dim')):''}" ${done?'disabled':''} data-qa="${id}:${o}">${opts[o]}${done&&o===0?' ✓':''}${done&&o===sel&&o!==0?' ✗':''}</button>`).join('')}
-   ${done?`<div class="mas rsug"><div class="m3d-sm">${mascot(ok?'love':'care')}</div><div class="bub"><b>${ok?'Bravo ! 🎉':'Presque ! 💜'}</b><br>${Q[4]}</div></div>`:''}
-   <div class="qf"><small class="sub">${all.length?`Score : ${good} bonne${good>1?'s':''} réponse${good>1?'s':''} sur ${all.length}`:'Réponds pour démarrer ton score'}</small>${done?`<button id="qb">Question bonus ➜</button>`:''}${bonusQ!==null?`<button id="qw">Quiz de la semaine</button>`:''}</div></div>`;
+   <p class="qq">${esc(Q.q)}</p>
+   ${qOrder(n).map(o=>`<button class="qo ${done?(o===0?'ok':(o===sel?'ko':'dim')):''}" ${done?'disabled':''} data-qa="${esc(Q.id)}:${o}">${esc(opts[o])}${done&&o===0?' ✓':''}${done&&o===sel&&o!==0?' ✗':''}</button>`).join('')}
+   ${done?`<div class="mas rsug"><div class="m3d-sm">${mascot(ok?'love':'care')}</div><div class="bub"><b>${ok?'Bravo ! 🎉':'Presque ! 💜'}</b><br>${esc(Q.e)}</div></div>`:''}
+   <div class="qf">${score}${done&&more?`<button id="qb">Question bonus ➜</button>`:''}${bonusQ!==null?`<button id="qw">Quiz de la semaine</button>`:''}</div></div>`;
 }
 function newsCard(){
   if(!NEWS.length)return '';
@@ -810,8 +770,8 @@ function bind(M){
   }
   if(view==='tips'){
     document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tipsTab=b.dataset.tt;render();scrollTo(0,0)});
-    document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{const[id,o]=b.dataset.qa.split(':').map(Number);S.qz=S.qz||{};S.qz[id]=o;save();render()});
-    q('#qb')&&(q('#qb').onclick=()=>{const un=QUIZ.map((_,i)=>i).filter(i=>(S.qz||{})[i]===undefined&&i!==weekIdx()%QUIZ.length);const pool=un.length?un:QUIZ.map((_,i)=>i);bonusQ=pool[Math.floor(Math.random()*pool.length)];render()});
+    document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{const t=b.dataset.qa,i=t.lastIndexOf(':'),id=t.slice(0,i),o=+t.slice(i+1);S.qz=S.qz||{};S.qz[id]=o;save();render()});
+    q('#qb')&&(q('#qb').onclick=()=>{const cur=bonusQ!==null?bonusQ:weeklyQ();const pool=QUIZ.filter(x=>!qDone(x.id)&&x.id!==cur);if(pool.length){bonusQ=pool[Math.floor(Math.random()*pool.length)].id;render()}});
     q('#qw')&&(q('#qw').onclick=()=>{bonusQ=null;render()});
     document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{factF=b.dataset.ff;render()});
     document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{remF=b.dataset.rf;remOpen=null;render()});
@@ -898,6 +858,7 @@ const tilt=(x,y)=>{const r=document.documentElement.style;r.setProperty('--ry',M
 addEventListener('pointermove',e=>tilt((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2));
 addEventListener('deviceorientation',e=>{if(e.gamma!=null)tilt(e.gamma/30,(e.beta-45)/30)});
 render();
+fetch('quiz.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(Array.isArray(j)&&j.length&&j.every(x=>x&&x.id&&x.q&&x.r&&Array.isArray(x.w)&&x.w.length===2&&x.e)&&JSON.stringify(j)!==JSON.stringify(QUIZ)){QUIZ=j;try{localStorage.setItem('luna-quiz',JSON.stringify(j))}catch(e){}if(view==='tips')render()}}).catch(()=>{});
 fetch('actualites.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(Array.isArray(j)&&JSON.stringify(j)!==JSON.stringify(NEWS)){NEWS=j;try{localStorage.setItem('luna-news',JSON.stringify(j))}catch(e){}if(view==='tips')render()}}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
