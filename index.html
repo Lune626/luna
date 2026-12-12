@@ -227,7 +227,7 @@ const FLOW=['Léger','Moyen','Abondant'];
 
 // ---------- vues ----------
 let ctxOpen=false,selMode=false,rngMode=false,selSet=new Set(),lastSel=null;
-let view='home',cm=new Date(today().getFullYear(),today().getMonth(),1,12),sel=null,resetArm=false;
+let view='home',cm=new Date(today().getFullYear(),today().getMonth(),1,12),sel=null,resetArm=false,bkMsg='';
 const $=id=>document.getElementById(id);
 const IC={
  home:'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -494,7 +494,10 @@ function set(M){
    <div class="set"><span>Durée du cycle (jours)</span><input type="number" id="sc" min="20" max="45" value="${S.cycle}"></div>
    <div class="set"><span>Durée des règles (jours)</span><input type="number" id="sp" min="2" max="10" value="${S.plen}"></div></div>
    <div class="card"><h2>Mes données</h2><p class="sub">Tout est stocké uniquement dans ton navigateur, sur cet appareil. Rien n'est envoyé ailleurs.</p>
-   <button class="btn alt" id="reset">${resetArm?'⚠️ Touche encore pour tout effacer':'Effacer toutes mes données'}</button></div>`;
+   <div class="set" style="gap:8px;flex-wrap:wrap"><button class="btn" id="exp">⬇️ Sauvegarder mes données</button><button class="btn alt" id="imp">⬆️ Importer une sauvegarde</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
+   ${bkMsg?`<p class="sub" style="margin-top:8px">${esc(bkMsg)}</p>`:''}
+   <p class="sub" style="margin-top:8px">Conseil : fais une sauvegarde de temps en temps et garde le fichier en lieu sûr (cloud, mail à toi-même). Importer remplace les données actuelles.</p>
+   <button class="btn alt" id="reset" style="margin-top:12px">${resetArm?'⚠️ Touche encore pour tout effacer':'Effacer toutes mes données'}</button></div>`;
 }
 
 // ---------- mascotte Lulu ----------
@@ -806,6 +809,22 @@ function bind(M){
     q('#mn').onchange=e=>{S.mname=e.target.value.trim().slice(0,14);save();render()};
     q('#sc').onchange=e=>{S.cycle=Math.max(20,Math.min(45,+e.target.value||28));save();render()};
     q('#sp').onchange=e=>{S.plen=Math.max(2,Math.min(10,+e.target.value||5));save();render()};
+    q('#exp').onclick=async()=>{
+      const blob=new Blob([JSON.stringify({luna:1,date:iso(today()),data:S},null,1)],{type:'application/json'});
+      const name='luna-sauvegarde-'+iso(today())+'.json';
+      try{const f=new File([blob],name,{type:'application/json'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Luna'});bkMsg='Sauvegarde partagée ✅';render();return}}catch(e){if(e&&e.name==='AbortError')return}
+      const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+      bkMsg='Sauvegarde téléchargée ✅ ('+name+')';render()};
+    q('#imp').onclick=()=>q('#impf').click();
+    q('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+      r.onload=()=>{try{const j=JSON.parse(r.result),d=j&&j.luna?j.data:j;
+        if(!d||typeof d!=='object'||typeof d.days!=='object'||!d.days||Array.isArray(d.days))throw 0;
+        const n=Object.keys(d.days).length;
+        if(!confirm('Importer cette sauvegarde ('+n+' jour'+(n>1?'s':'')+' enregistré'+(n>1?'s':'')+') ? Tes données actuelles seront remplacées.')){return}
+        S=Object.assign({days:{},logs:{},cycle:28,plen:5},d);if(!S.logs||typeof S.logs!=='object')S.logs={};save();bkMsg='Sauvegarde importée ✅';render()}
+        catch(x){bkMsg="Ce fichier n'est pas une sauvegarde Luna valide.";render()}};
+      r.readAsText(f)};
     q('#reset').onclick=()=>{if(!resetArm){resetArm=true;render();return}
       S={days:{},logs:{},cycle:28,plen:5};save();resetArm=false;render()};
   }

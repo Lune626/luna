@@ -15,6 +15,7 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Calendrier : légende, stats du mois, balayage, mascotte, lune optionnelle (bouton 🌙)
 - Mascottes (Réglages) : Lulu, goutte, lune, tampon, serviette, lotus, cœur, panda roux, loutre ; nom au choix ; actions animées selon la phase (règles, folliculaire, ovulation, lutéale, retard) ; bouillotte tricotée, tisane
 - Retard : contexte facultatif (active / grossesse / non concernée), test affiché seulement si activé et retard ≥ 5 jours, message masquable
+- Sauvegarde / import JSON (Réglages > Mes données) : partage natif sur mobile, sinon téléchargement ; import validé + confirmation, remplace les données
 - Chat avec Lulu (réponses par mots-clés, pas d'IA)
 - Barre du bas flottante, mascotte au centre
 - Découvrir : Conseils, Remèdes de grand-mère (10), Culture (quiz hebdo, lune du jour, règles et lune, 53 anecdotes, fait de la semaine, actualités)
@@ -26,7 +27,6 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Les mises à jour arrivent au téléphone quand l'appli est rouverte avec du réseau
 
 ## Prochaines idées
-- Sauvegarde / import des données (export JSON) : recommandé, les données ne vivent que dans le navigateur
 - Trier les 53 anecdotes (sûre / à vérifier / à supprimer)
 - Ajouter ~4 questions par mois dans quiz.json, brèves dans actualites.json (à écrire ensemble, relues avant publication)
 - Rappels (notifications) : nécessite Capacitor
