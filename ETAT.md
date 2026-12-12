@@ -20,6 +20,8 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Barre du bas flottante, mascotte au centre
 - Découvrir : Conseils, Remèdes de grand-mère (10), Culture (quiz hebdo, lune du jour, règles et lune, anecdotes culturelles, fait de la semaine, actualités)
 
+- Interface refondue (déc. 2026) : bloc CSS « refonte douce (v2) » en fin de <style> (police arrondie, cartes douces, boutons pastel, humeurs en grille, animation d'entrée)
+
 ## À savoir
 - Anecdotes : 14 faits sur les règles dans les cultures et le monde (catégories Célébrations / Mots / Aujourd’hui), tous vérifiés par recherche web (déc. 2026). Ancien contenu histoire/corps/lune supprimé à la demande de l'utilisatrice
 - Quiz : 12 questions écrites de mémoire, réduites aux plus sûres, sources non vérifiées en ligne
