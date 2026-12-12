@@ -18,10 +18,11 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Sauvegarde / import JSON (Réglages > Mes données) : partage natif sur mobile, sinon téléchargement ; import validé + confirmation, remplace les données
 - Chat avec Lulu (réponses par mots-clés, pas d'IA)
 - Barre du bas flottante, mascotte au centre
-- Découvrir : Conseils, Remèdes de grand-mère (10), Culture (quiz hebdo, lune du jour, règles et lune, 53 anecdotes, fait de la semaine, actualités)
+- Découvrir : Conseils, Remèdes de grand-mère (10), Culture (quiz hebdo, lune du jour, règles et lune, anecdotes culturelles, fait de la semaine, actualités)
 
 ## À savoir
-- Anecdotes (53) et quiz écrits de mémoire, non vérifiés avec des sources : le quiz a été réduit aux 12 plus sûres ; anecdotes vérifiées par recherche web (déc. 2026) : brevet Haas, Kotex, Kenya, Écosse, Nepal, Baret, TVA 5,5 %, 28 mai, loi Neuwirth, Maternité heureuse, ménarche corrigés/confirmés ; non vérifiés en ligne : Lune (3,8 cm/an, lune bleue), ménopause 51 ans, dates de droit de vote, Nobel, Apaches
+- Anecdotes : 14 faits sur les règles dans les cultures et le monde (catégories Célébrations / Mots / Aujourd’hui), tous vérifiés par recherche web (déc. 2026). Ancien contenu histoire/corps/lune supprimé à la demande de l'utilisatrice
+- Quiz : 12 questions écrites de mémoire, réduites aux plus sûres, sources non vérifiées en ligne
 - Pas de contenu médical : messages prudents, pas de contraception, pas de diagnostic
 - GitHub Pages doit être activé à la main (Settings > Pages > main / root) : lien attendu https://lune626.github.io/luna/
 - Les mises à jour arrivent au téléphone quand l'appli est rouverte avec du réseau
