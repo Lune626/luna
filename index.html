@@ -709,7 +709,6 @@ function greet(M){
   else t=`Bonjour${nm()} ! Tu es en phase folliculaire, ton énergie remonte. Profites-en 🌸`;
   const AM={mens:'Je me serre contre ma bouillotte 🔥',fol:'Je saute partout, quelle énergie ! ✨',ov:'Des cœurs flottent autour de moi 💕',lut:'Je sirote une tisane chaude 🍵 sous mon petit nuage ☁️'};
   if(ST.act&&AM[ST.act])t+='\n'+AM[ST.act];
-  if(ST.stain>0){const sk=S.skin;if(sk==='tampon'||sk==='serviette')t+=`\nJe me suis un peu tachée 🩸 c'est normal, ça fait partie du jeu !`;else if(sk==='fleur'&&ST.lost)t+=`\nJe perds quelques pétales, mais ils repousseront 🪷`}
   if(st>=3)t+=`\n🔥 ${st} jours de suivi d'affilée, bravo !`;
   return t;
 }
