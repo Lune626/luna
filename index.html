@@ -121,6 +121,13 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 .soft{background:#f3eefc;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.45}.soft button{margin-top:8px;background:none;color:var(--vio);font-weight:600;text-decoration:underline;padding:0}
 .fold{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;color:var(--ink);text-align:left;padding:0;font-size:16px}.chev{font-size:18px;color:var(--rose)}
 .ctxs{display:flex;flex-direction:column;gap:8px;margin-top:10px}.ctx{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}.ctx b{display:block;font-size:14px}.ctx span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4}.ctx.on{border-color:var(--rose);background:#fff}.ctx.on b{color:var(--rose)}
+.rem .qr{margin-top:10px}.rsug{margin:12px 0 0;gap:8px}.rsug .m3d-sm{width:56px;flex:none}.rsug .m3d-sm .m3d{width:56px;height:56px}
+.rc{background:var(--bg);border-radius:16px;margin-top:8px;overflow:hidden;border:1.5px solid transparent}.rc.open{border-color:var(--rose2);background:#fff}
+.rh{display:flex;width:100%;align-items:center;gap:12px;background:none;padding:11px 12px;text-align:left;color:var(--ink)}
+.ri{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#fff,#ffe3ec);display:grid;place-items:center;font-size:22px;box-shadow:0 2px 6px #e0507a20;flex:none}
+.rt{flex:1;min-width:0}.rt b{display:block;font-size:15px}.rt small{color:var(--mut);font-size:12px}
+.rb{padding:0 14px 14px;font-size:14px;line-height:1.5}.rb p{margin:0 0 10px}
+.rp{background:#f3eefc;border-radius:12px;padding:9px 11px;font-size:12.5px;color:#5b4a86;line-height:1.45}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .sk{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 4px;font-size:12px;color:var(--ink)}
 .sheet .m3d{width:60px;height:60px}.sk .m3d{width:64px;height:64px;margin:0 auto 2px}.sk .m3d svg{animation:none}
@@ -133,7 +140,7 @@ input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:10px;
 .msg{max-width:84%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.45;white-space:pre-wrap}
 .msg.l{background:#fff;border-radius:6px 16px 16px 16px;box-shadow:0 1px 6px #e0507a14;align-self:flex-start}
 .msg.u{background:var(--rose);color:#fff;border-radius:16px 6px 16px 16px;align-self:flex-end}
-.qr{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.qr .chip{white-space:nowrap;background:#fff}
+.qr{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.qr .chip{white-space:nowrap;background:#fff}.qr .chip.on{background:var(--rose)}
 .send{display:flex;gap:8px}.send input{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;min-width:0}
 .send button{background:var(--rose);color:#fff;border-radius:14px;padding:0 18px;font-size:18px}
 </style>
@@ -300,11 +307,36 @@ function cal(M){
   const stats=`<div class="row" style="margin-top:12px"><div class="stat"><b>${pd}</b><span>jour${pd>1?'s':''} de règles</span></div><div class="stat"><b>${ld}</b><span>jour${ld>1?'s':''} noté${ld>1?'s':''}</span></div><div class="stat"><b>${M.cyc} j</b><span>cycle moyen</span></div></div>`;
   return `<h1>Calendrier</h1>${head}${selMode&&selSet.size?`<div class="selbar"><button id="bMark">🩸 Règles</button><button id="bUn">✖ Retirer</button><button id="bNote">✍️ Noter</button><button id="bCancel">Annuler</button></div>`:''}<div class="card">${selUI}${h}<button class="btn alt" id="todayBtn" style="margin-top:12px;padding:9px">Revenir à aujourd'hui</button>${stats}</div><div class="card">${leg}<p class="note" style="margin-top:10px">Touche un jour pour noter tes règles, tes symptômes ou ton humeur. Glisse à gauche ou à droite pour changer de mois. Les prévisions sont des estimations.</p></div>`;
 }
+const REM=[
+ {id:'chaleur',i:'🔥',t:'Chaleur sur le ventre',tags:['Crampes','Mal de dos'],d:"Pose une bouillotte (ou un coussin chauffant) sur le bas-ventre pendant 15 à 20 minutes, enveloppée dans un tissu.",p:"Ne t'endors pas avec une bouillotte très chaude et protège ta peau."},
+ {id:'gingembre',i:'🫚',t:'Tisane de gingembre',tags:['Nausées','Crampes','Ballonnements'],d:"Quelques rondelles de gingembre frais, 10 minutes dans de l'eau chaude. Un peu de miel si tu veux.",p:"À éviter ou à valider avec un·e professionnel·le en cas de grossesse ou de traitement anticoagulant."},
+ {id:'camomille',i:'🌼',t:'Infusion de camomille',tags:['SPM','Sommeil','Crampes'],d:"Une tasse tiède le soir, calmement, loin des écrans. Elle aide à se détendre avant de dormir.",p:"Évite-la en cas d'allergie aux plantes de la famille de l'ambroisie."},
+ {id:'menthe',i:'🌿',t:'Infusion de menthe',tags:['Ballonnements','Nausées'],d:"Quelques feuilles fraîches 5 à 7 minutes dans l'eau chaude, à boire doucement après le repas.",p:"Déconseillée en cas de reflux. Une à deux tasses par jour suffisent."},
+ {id:'massage',i:'🤲',t:'Massage doux du ventre',tags:['Crampes','Ballonnements'],d:"Des cercles lents dans le sens des aiguilles d'une montre, avec les mains chaudes, 5 minutes en respirant profondément.",p:"Arrête si la douleur augmente."},
+ {id:'bain',i:'🛁',t:'Bain tiède',tags:['Crampes','Mal de dos','Fatigue'],d:"10 à 20 minutes dans une eau chaude confortable pour détendre le bas du corps.",p:"L'eau ne doit pas être brûlante. Sors lentement si tu as un vertige."},
+ {id:'yoga',i:'🧘',t:'Posture de l’enfant',tags:['Crampes','Mal de dos','SPM'],d:"À genoux, fesses sur les talons, front au sol, bras devant toi. Respire lentement pendant 1 à 2 minutes. Une courte marche aide aussi.",p:"Sans forcer. Si ça fait mal, relâche."},
+ {id:'fer',i:'🥬',t:'Aliments riches en fer',tags:['Fatigue'],d:"Lentilles, pois chiches, épinards, tofu, viande rouge. Ajoute un agrume : la vitamine C aide à absorber le fer.",p:"Pas de complément de fer sans avis médical."},
+ {id:'magnesium',i:'🌰',t:'Aliments au magnésium',tags:['SPM','Crampes','Fatigue'],d:"Amandes, bananes, chocolat noir, graines de courge. À privilégier surtout en phase lutéale.",p:"Pas de complément à forte dose sans avis médical."},
+ {id:'eau',i:'💧',t:'Eau et moins de sel',tags:['Ballonnements','Fatigue'],d:"Bois régulièrement dans la journée et allège le sel, la charcuterie et les boissons gazeuses quelques jours avant les règles.",p:"Si tu as un trouble rénal ou cardiaque, suis les conseils de ton médecin."}
+];
+const RTAGS=['Tous','Crampes','Ballonnements','Fatigue','SPM','Nausées','Sommeil','Mal de dos'];
+let remF='Tous',remOpen=null;
+function remedies(){
+  const today=(S.logs[iso(today_())]||{}).sym||[];
+  const mine=REM.find(r=>r.tags.some(t=>today.includes(t)||(t==='Sommeil'&&today.includes('Insomnie'))));
+  const list=REM.filter(r=>remF==='Tous'||r.tags.includes(remF));
+  return `<div class="card rem"><h2>🍯 Remèdes de grand-mère</h2><p class="sub">Des gestes simples de confort. Ils ne remplacent pas un avis médical : si la douleur est forte ou inhabituelle, consulte.</p>
+   ${mine?`<div class="mas rsug"><div class="m3d-sm">${mascot('happy')}</div><div class="bub">Tu as noté « ${esc(today.find(t=>mine.tags.includes(t))||today[0])} » aujourd'hui. Essaie : <b>${mine.t}</b> ${mine.i}</div></div>`:''}
+   <div class="qr">${RTAGS.map(t=>`<button class="chip ${remF===t?'on':''}" data-rf="${t}">${t}</button>`).join('')}</div>
+   ${list.map(r=>`<div class="rc ${remOpen===r.id?'open':''}"><button class="rh" data-rem="${r.id}"><span class="ri">${r.i}</span><span class="rt"><b>${r.t}</b><small>${r.tags.join(' · ')}</small></span><span class="chev">${remOpen===r.id?'▴':'▾'}</span></button>${remOpen===r.id?`<div class="rb"><p>${r.d}</p><div class="rp">⚠️ <b>Précaution :</b> ${r.p}</div></div>`:''}</div>`).join('')}
+  </div>`;
+}
+const today_=()=>today();
 function tips(M){
   const ph=phase(M),k=ph?ph.k:'none';
   const sec=(t,a)=>`<div class="card"><h2>${t}</h2>${a.map(x=>`<div class="tip">${x}</div>`).join('')}</div>`;
   return `<h1>Conseils</h1><p class="sub">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
-    sec('Pour toi en ce moment',TIPS[k])+
+    sec('Pour toi en ce moment',TIPS[k])+remedies()+
     sec('Quand consulter ?',["Règles très abondantes (protection saturée en moins d'1 h – 2 h) ou caillots volumineux.","Douleurs qui t'empêchent de vivre normalement (possible endométriose).","Cycles très irréguliers (< 21 j ou > 35 j) ou absence de règles depuis plus de 3 mois.","Saignements entre les règles ou après les rapports.","Fièvre, malaise ou éruption avec un tampon : retire-le et consulte en urgence (choc toxique)."])+
     sec('Les phases du cycle',["<b>Menstruation</b> : les règles, jours 1 à 5 environ.","<b>Folliculaire</b> : le corps prépare un ovule, l'énergie monte.","<b>Ovulation</b> : libération de l'ovule, ~14 jours avant les prochaines règles.","<b>Lutéale</b> : le corps se prépare à d'éventuelles règles, SPM possible."]);
 }
@@ -590,6 +622,10 @@ function bind(M){
   if(view==='chat'){
     document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>say(b.dataset.q));
     q('#sf').onsubmit=e=>{e.preventDefault();const v=q('#ci').value.trim();if(v)say(v)};
+  }
+  if(view==='tips'){
+    document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{remF=b.dataset.rf;remOpen=null;render()});
+    document.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{remOpen=remOpen===b.dataset.rem?null:b.dataset.rem;render()});
   }
   if(view==='cal'){
     q('#todayBtn').onclick=()=>{cm=new Date(M.t.getFullYear(),M.t.getMonth(),1,12);render()};
