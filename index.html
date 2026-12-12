@@ -200,14 +200,14 @@ function phase(M){
   if(d<=M.plen)return{n:'Menstruation',k:'mens'};
   const ov=M.cyc-14;
   if(d>=ov-1&&d<=ov+1)return{n:'Ovulation (estimée)',k:'ov'};
-  if(d<ov-1)return{n:'Énergie qui monte',k:'fol'};
-  return{n:'Avant les règles',k:'lut'};
+  if(d<ov-1)return{n:'Phase folliculaire',k:'fol'};
+  return{n:'Phase lutéale',k:'lut'};
 }
 const TIPS={
 mens:["Chaleur sur le ventre (bouillotte) : elle soulage les crampes.","Mange des aliments riches en fer : lentilles, épinards, viande rouge, tofu.","Hydrate-toi bien et privilégie une activité douce : marche, yoga, étirements.","Change ta protection toutes les 4 à 8 h (tampon : 8 h maximum)."],
 fol:["L'énergie remonte : bon moment pour le sport intense et les nouveaux projets.","Les œstrogènes augmentent, la peau est souvent plus nette.","Pense aux protéines et aux légumes verts pour soutenir ton énergie."],
 ov:["Tu peux ressentir une légère douleur d'ovulation d'un seul côté, c'est fréquent.","C'est la période la plus fertile du cycle.","Glaire cervicale claire et filante, libido plus forte : signes habituels."],
-lut:["Les jours avant les règles, tu peux ressentir irritabilité, fatigue ou ballonnements : c'est le « syndrome prémenstruel », ou SPM. C'est fréquent et ça passe.","Réduis sel, caféine et alcool, privilégie magnésium (chocolat noir, amandes) et sommeil régulier.","Écoute ton corps : accorde-toi du repos et des activités qui font du bien."],
+lut:["Les jours avant les règles, tu peux ressentir de l'irritabilité, de la fatigue ou des ballonnements. C'est fréquent et ça passe.","Réduis sel, caféine et alcool, privilégie magnésium (chocolat noir, amandes) et sommeil régulier.","Écoute ton corps : accorde-toi du repos et des activités qui font du bien."],
 late:["Un retard peut venir du stress, d'un voyage, d'une maladie ou d'une grossesse.","Si les retards se répètent, parles-en à un·e médecin ou une sage-femme."],
 none:["Marque le premier jour de tes dernières règles pour obtenir tes prévisions.","Plus tu enregistres de cycles, plus les prévisions sont précises."]};
 const SYMP=['Crampes','Maux de tête','Ballonnements','Fatigue','Seins sensibles','Acné','Mal de dos','Nausées','Envies sucrées','Insomnie'];
@@ -263,7 +263,7 @@ function home(M){
 function phName(d,cyc,plen){
   if(d>cyc)return'Cycle long';if(d<=plen)return'Règles';
   const ov=cyc-14;if(d>=ov-1&&d<=ov+1)return'Ovulation estimée';
-  if(d>=ov-5&&d<ov-1)return'Fenêtre fertile';return d<ov?'Énergie qui monte':'Avant les règles (fatigue ou irritabilité possibles)';
+  if(d>=ov-5&&d<ov-1)return'Fenêtre fertile';return d<ov?'Phase folliculaire':'Phase lutéale';
 }
 function dayInfo(dt,M){
   if(!M.last)return'';
@@ -338,7 +338,7 @@ function tips(M){
   return `<h1>Conseils</h1><p class="sub">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
     sec('Pour toi en ce moment',TIPS[k])+remedies()+
     sec('Quand consulter ?',["Règles très abondantes (protection saturée en moins d'1 h – 2 h) ou caillots volumineux.","Douleurs qui t'empêchent de vivre normalement (possible endométriose).","Cycles très irréguliers (< 21 j ou > 35 j) ou absence de règles depuis plus de 3 mois.","Saignements entre les règles ou après les rapports.","Fièvre, malaise ou éruption avec un tampon : retire-le et consulte en urgence (choc toxique)."])+
-    sec('Les phases du cycle',["<b>Menstruation</b> : les règles, jours 1 à 5 environ.","<b>Énergie qui monte</b> (phase folliculaire) : juste après les règles, le corps prépare un ovule et tu as souvent plus d'énergie.","<b>Ovulation</b> : libération de l'ovule, ~14 jours avant les prochaines règles.","<b>Avant les règles</b> (phase lutéale) : après l'ovulation, le corps se prépare aux prochaines règles. Tu peux être plus fatiguée ou sensible : c'est le syndrome prémenstruel (SPM)."]);
+    sec('Les phases du cycle',["<b>Menstruation</b> : les règles, jours 1 à 5 environ.","<b>Phase folliculaire</b> : juste après les règles, le corps prépare un ovule et l'énergie monte.","<b>Ovulation</b> : libération de l'ovule, ~14 jours avant les prochaines règles.","<b>Phase lutéale</b> : après l'ovulation, le corps se prépare aux prochaines règles. Tu peux être plus fatiguée ou plus sensible."]);
 }
 function set(M){
   return `<h1>Réglages</h1><div class="card"><h2>Ma mascotte</h2><p class="sub">Choisis ton petit compagnon et donne-lui un nom 💕</p>
@@ -363,7 +363,7 @@ function lateText(M){
 }
 const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Lotus'],['coeur','Cœur'],['panda','Panda roux'],['loutre','Loutre']];
 const MN=()=>S.mname||'Lulu';
-const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Énergie qui monte','Ovulation','Avant les règles','Retard','Retard +5 j (si activé)'];
+const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Phase folliculaire','Ovulation','Phase lutéale','Retard','Retard +5 j (si activé)'];
 const pvs=d=>d===0?{stain:0,lost:0,act:''}:d<=5?{stain:[.45,.8,1,.7,.5][d-1],lost:Math.min(d,4),act:'mens'}:{stain:0,lost:d===6?2:0,act:['fol','ov','lut','late','late'][d-6],test:d===10&&concerned()};
 function face(m){
   const eyes=m==='sleepy'?'<path d="M-18 -2q6 5 12 0M6 -2q6 5 12 0" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>'
@@ -540,8 +540,8 @@ function greet(M){
   else if(ph.k==='mens')t=`Jour ${M.day} de tes règles${nm()}. Bouillotte, eau chaude et repos : prends soin de toi 💧`;
   else if(dn!==null&&dn>=0&&dn<=3)t=`Tes règles arrivent ${dn===0?"aujourd'hui":'dans '+dn+' jour'+(dn>1?'s':'')}${nm()} ! Pense à avoir tes protections sous la main.`;
   else if(ph.k==='ov')t=`C'est la période d'ovulation estimée${nm()}. Beaucoup de femmes se sentent pleines d'énergie ✨`;
-  else if(ph.k==='lut')t=`Tes règles approchent${nm()} : si tu te sens plus sensible ou fatiguée, c'est normal. Sois douce avec toi 💜`;
-  else t=`Bonjour${nm()} ! Ton énergie remonte après les règles. Profites-en 🌸`;
+  else if(ph.k==='lut')t=`Phase lutéale${nm()} : tes règles approchent. Si tu te sens plus sensible ou fatiguée, c'est normal. Sois douce avec toi 💜`;
+  else t=`Bonjour${nm()} ! Tu es en phase folliculaire, ton énergie remonte. Profites-en 🌸`;
   const AM={mens:'Je me serre contre ma bouillotte 🔥',fol:'Je saute partout, quelle énergie ! ✨',ov:'Des cœurs flottent autour de moi 💕',lut:'Je sirote une tisane chaude 🍵 sous mon petit nuage ☁️'};
   if(ST.act&&AM[ST.act])t+='\n'+AM[ST.act];
   if(ST.stain>0){const sk=S.skin;if(sk==='tampon'||sk==='serviette')t+=`\nJe me suis un peu tachée 🩸 c'est normal, ça fait partie du jeu !`;else if(sk==='fleur'&&ST.lost)t+=`\nJe perds quelques pétales, mais ils repousseront 🪷`}
