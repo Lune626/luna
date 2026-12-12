@@ -21,13 +21,12 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Découvrir : Conseils, Remèdes de grand-mère (10), Culture (quiz hebdo, lune du jour, règles et lune, 53 anecdotes, fait de la semaine, actualités)
 
 ## À savoir
-- Anecdotes (53) et quiz écrits de mémoire, non vérifiés avec des sources : le quiz a été réduit aux 12 plus sûres ; les anecdotes restent à trier
+- Anecdotes (53) et quiz écrits de mémoire, non vérifiés avec des sources : le quiz a été réduit aux 12 plus sûres ; anecdotes relues (déc. 2026) : 3 corrigées/nuancées, les autres jugées exactes d'après mes connaissances, sans sources vérifiées en ligne
 - Pas de contenu médical : messages prudents, pas de contraception, pas de diagnostic
 - GitHub Pages doit être activé à la main (Settings > Pages > main / root) : lien attendu https://lune626.github.io/luna/
 - Les mises à jour arrivent au téléphone quand l'appli est rouverte avec du réseau
 
 ## Prochaines idées
-- Trier les 53 anecdotes (sûre / à vérifier / à supprimer)
 - Ajouter ~4 questions par mois dans quiz.json, brèves dans actualites.json (à écrire ensemble, relues avant publication)
 - Rappels (notifications) : nécessite Capacitor
 - Code de verrouillage, autres animaux, accessoires pour les mascottes
