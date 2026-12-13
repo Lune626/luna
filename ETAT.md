@@ -29,7 +29,14 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - GitHub Pages doit être activé à la main (Settings > Pages > main / root) : lien attendu https://lune626.github.io/luna/
 - Les mises à jour arrivent au téléphone quand l'appli est rouverte avec du réseau
 
+## Décisions de l'utilisatrice
+- Les taches sur les mascottes (tampon, serviette) sont voulues : ne pas les retirer. Les messages écrits « je me suis tachée » / « je perds des pétales » ont été retirés (trop)
+- Anecdotes : seulement des faits sur les règles dans les cultures du monde, pas d'histoire/lune/corps
+- Interface : douce, propre, mignonne
+
 ## Prochaines idées
+- Activer GitHub Pages à la main (voir plus haut) : pas confirmé fait
+- Quiz : vérifier les 12 questions en ligne et en ajouter sur les cultures du monde
 - Ajouter ~4 questions par mois dans quiz.json, brèves dans actualites.json (à écrire ensemble, relues avant publication)
 - Rappels (notifications) : nécessite Capacitor
 - Code de verrouillage, autres animaux, accessoires pour les mascottes
