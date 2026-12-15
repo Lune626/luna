@@ -214,6 +214,7 @@ nav .bar{border-radius:30px;box-shadow:0 8px 30px #e8588a26,0 1px 0 #fff inset;b
 
 .aml,.amr{transform-box:fill-box;transform-origin:50% 10%;animation:wv 3.4s ease-in-out infinite}.amr{animation-delay:.6s;animation-direction:reverse}@keyframes wv{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
 .seg button{white-space:nowrap;font-size:13px;padding-left:2px;padding-right:2px}
+.dbody p{margin:0 0 8px;line-height:1.5}.dbody ul,.dbody ol{margin:0 0 8px;padding-left:20px;line-height:1.55}.dbody li{margin-bottom:4px}.dbody .btn{margin-top:4px}
 </style>
 </head>
 <body>
@@ -546,44 +547,39 @@ function aideV(){
   <p class="note">Les informations peuvent changer selon ta ville et le moment : vérifie auprès de l'organisme avant de te déplacer. Luna n'est pas affiliée à ces associations.</p>`;
 }
 
+let dOpen='quoi';
 function debutV(){
   const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--vio);font-weight:600">${t}</a>`;
-  const it=(i,t,x)=>`<div class="fc"><span class="ri">${i}</span><div><p><b>${t}</b><br>${x}</p></div></div>`;
-  return `<p class="sub" style="margin-top:12px">Tes premières règles ? Respire, tout va bien 💜 Ici, tout est expliqué simplement, pas à pas. Tu peux tout faire avec Luna, même si tu ne peux pas en parler à tes parents.</p>
-  <div class="card"><h2>🌸 C'est quoi, ce qui m'arrive ?</h2>
-   ${it('🩸','C\'est normal et ce n\'est pas une maladie','Chaque mois, le corps prépare un petit « nid » dans le ventre. S\'il n\'est pas utilisé, le corps l\'évacue avec un peu de sang : ce sont les règles. Ça arrive en général entre 9 et 15 ans.')}
-   ${it('🎨','À quoi ça ressemble','Du sang rouge, rose ou marron. Au début, il y en a souvent très peu. Ça dure en général de 2 à 7 jours.')}
-   ${it('✅','Tu peux tout faire comme d\'habitude','Aller à l\'école, faire du sport, te doucher, dormir. Rien n\'est interdit.')}</div>
-  <div class="card"><h2>👣 Maintenant, que faire ?</h2>
-   ${it('1️⃣','Va aux toilettes et respire','Tu as le temps. Personne ne peut le voir.')}
-   ${it('2️⃣','Mets une protection','Une serviette, c\'est le plus simple pour commencer. Pas de protection ? Plie du papier toilette épais en plusieurs couches dans ta culotte, en attendant.')}
-   ${it('3️⃣','Lave-toi les mains','Puis change de culotte si elle est tachée.')}
-   ${it('4️⃣','Note la date dans Luna','Sur l\'accueil, touche « Mes règles ont commencé ». Luna t\'aidera ensuite à prévoir les prochaines.')}
-   <button class="btn" data-go="home">🩸 Aller noter mes règles</button></div>
-  <div class="card"><h2>🩹 Mettre une serviette, pas à pas</h2>
-   ${it('1️⃣','Lave-toi les mains','')}
-   ${it('2️⃣','Enlève le papier','C\'est le papier sous la serviette, côté collant.')}
-   ${it('3️⃣','Colle-la au milieu de ta culotte','Si elle a des ailettes, replie-les autour de la culotte et colle-les dessous.')}
-   ${it('4️⃣','Change-la toutes les 4 à 6 heures','Ou plus tôt si elle est pleine. Pour la jeter : enroule-la dans du papier toilette ou son emballage et mets-la à la poubelle, pas dans les toilettes.')}</div>
-  <div class="card"><h2>🎒 À l'école et dehors</h2>
-   ${it('👜','Prépare une petite pochette','1 ou 2 protections et une culotte de rechange, dans ton sac ou ta trousse.')}
-   ${it('🧥','Une tache ?','Noue un pull ou une veste autour de la taille et va aux toilettes. Ça arrive à beaucoup de filles. Chez toi, rince à l\'eau froide avec un peu de savon : l\'eau chaude fixe la tache.')}
-   ${it('🙋','Tu peux demander','Tu peux demander à aller aux toilettes quand tu en as besoin. Une amie, l\'infirmerie ou un adulte de confiance peuvent te dépanner.')}</div>
-  <div class="card"><h2>😣 Si tu as mal au ventre</h2>
-   ${it('🔥','Chaleur et repos','Une bouillotte ou un bain chaud, une boisson chaude, une position confortable.')}
-   ${it('🚶','Bouger doucement','Une petite marche ou des étirements aident parfois.')}
-   ${it('💊','Si ça fait très mal','Dis-le à un adulte, à l\'infirmière de l\'école ou au pharmacien. Ils peuvent te donner quelque chose d\'adapté. Prends un médicament seulement avec l\'accord d\'un adulte.')}</div>
-  <div class="card"><h2>📅 Est-ce normal ?</h2>
-   ${it('🔁','Les règles sont souvent irrégulières au début','Pendant les deux premières années, elles peuvent revenir très espacées, parfois après plusieurs semaines ou mois. C\'est courant.')}
-   ${it('🩺','Va voir un médecin si','tu saignes tellement qu\'une protection est pleine en 1 à 2 heures, si tu as très mal, si tu te sens faible ou fiévreuse, ou si tu n\'as toujours pas eu tes règles à 15 ans.')}</div>
-  <div class="card"><h2>💬 Je ne peux pas en parler à mes parents</h2>
-   <p class="sub" style="margin:6px 0 4px">C'est ok. Mais ne reste pas seule avec tes questions.</p>
-   ${it('🏫','L\'infirmière ou l\'infirmier de l\'école','Ils sont là pour écouter et t\'aider.')}
-   ${it('👭','Une personne de confiance','Une grande sœur, une tante, une amie, une prof de confiance.')}
-   ${it('💊','Un pharmacien ou un médecin','Tu peux poser tes questions sans te sentir jugée.')}
-   ${it('📞','Fil Santé Jeunes : 0 800 235 236','Gratuit et anonyme, tous les jours de 9 h à 23 h, pour les 12-25 ans. '+L('filsantejeunes.com','https://www.filsantejeunes.com'))}
-   ${it('🆘','Si quelqu\'un te fait du mal','ou te met mal à l\'aise, appelle le 119, c\'est gratuit et on t\'écoute.')}
-   <button class="btn alt" data-tt="aide">🆓 Trouver des protections gratuites</button></div>
+  const step=(n,t,x)=>`<div class="fc"><span class="ri">${n}</span><div><p><b>${t}</b>${x?'<br>'+x:''}</p></div></div>`;
+  const Q=[
+   ['quoi','🩸','C\'est quoi, les règles ?',`<p>Une fois par mois, le corps évacue le petit « nid » qu'il avait préparé dans le ventre, avec un peu de sang. C'est normal, ce n'est pas une maladie et tu n'as rien fait de mal.</p><p>Ça arrive en général entre 9 et 15 ans. Le sang peut être rouge, rose ou marron, et il y en a souvent peu au début. Ça dure de 2 à 7 jours.</p><p>Tu peux continuer à aller à l'école, faire du sport, te doucher et dormir comme d'habitude.</p>`],
+   ['serv','🩹','Comment mettre une serviette ?',`<ol><li>Lave-toi les mains.</li><li>Enlève le papier sous la serviette (le côté collant).</li><li>Colle-la au milieu de ta culotte. Si elle a des ailettes, replie-les autour de la culotte.</li><li>Change-la toutes les 4 à 6 heures, ou plus tôt si elle est pleine.</li><li>Pour la jeter : enroule-la dans du papier toilette ou son emballage, et mets-la à la poubelle (pas dans les toilettes).</li></ol>`],
+   ['tache','👖','Et si je tache mes vêtements ?',`<p>Ça arrive à beaucoup de filles, même plus grandes.</p><ul><li>Dehors : noue un pull ou une veste autour de ta taille et va aux toilettes.</li><li>Chez toi : rince vite à l'eau <b>froide</b> avec un peu de savon. L'eau chaude fixe la tache.</li></ul>`],
+   ['ecole','🎒','À l\'école, je fais comment ?',`<p>Prépare une petite pochette avec 1 ou 2 protections et une culotte de rechange, à garder dans ton sac ou ta trousse.</p><p>Tu peux demander à aller aux toilettes quand tu en as besoin. Si tu n'as rien sur toi, demande à une amie ou à l'infirmerie, ou plie du papier toilette en attendant.</p>`],
+   ['mal','😣','J\'ai mal au ventre',`<ul><li>Pose une bouillotte ou une serviette chaude sur ton ventre.</li><li>Bois une boisson chaude et repose-toi.</li><li>Une petite marche ou des étirements aident parfois.</li></ul><p>Si ça fait très mal, dis-le à un adulte, à l'infirmière de l'école ou à un pharmacien. Ne prends un médicament qu'avec l'accord d'un adulte.</p>`],
+   ['norm','📅','Est-ce normal si… ?',`<ul><li><b>Elles ne reviennent pas tout de suite :</b> les premières années, les règles sont souvent irrégulières. Il peut se passer plusieurs semaines, parfois des mois, avant les suivantes.</li><li><b>Il y en a très peu</b> ou la couleur change : c'est courant au début.</li></ul><p>Pose-moi toutes tes questions dans le chat avec ${esc(MN())}.</p>`],
+   ['prot','🆓','Je n\'ai pas de protection',`<p>En attendant, plie du papier toilette épais en plusieurs couches dans ta culotte, et change-le souvent.</p><p>Demande à une amie, à un adulte de confiance, à l'infirmerie ou à une pharmacie. Il existe aussi des protections gratuites.</p><button class="btn alt" data-tt="aide">Voir où en trouver gratuitement</button>`]
+  ];
+  return `<p class="sub" style="margin-top:12px">Tes premières règles ? Respire, tout va bien 💜 Tu peux tout comprendre ici, même si tu ne peux pas en parler à tes parents.</p>
+  <div class="card"><h2>👣 Ça vient d'arriver ? Fais ça</h2>
+   ${step('1️⃣','Respire','C\'est normal. Tu n\'as rien fait de mal.')}
+   ${step('2️⃣','Mets une protection','Une serviette, c\'est le plus simple. Pas de protection ? Plie du papier toilette épais dans ta culotte.')}
+   ${step('3️⃣','Lave-toi les mains','Change de culotte si elle est tachée.')}
+   ${step('4️⃣','Note la date dans Luna','Pour que je t\'aide à prévoir les prochaines.')}
+   <button class="btn" data-go="home">🩸 Noter mes règles</button></div>
+  <div class="card rem"><h2>Je veux savoir…</h2>
+   ${Q.map(([id,i,t,b])=>`<div class="rc ${dOpen===id?'open':''}"><button class="rh" data-dop="${id}"><span class="ri">${i}</span><span class="rt"><b>${t}</b></span><span class="chev">${dOpen===id?'▴':'▾'}</span></button>${dOpen===id?`<div class="rb dbody">${b}</div>`:''}</div>`).join('')}</div>
+  <div class="card"><h2>💬 Besoin d'en parler ?</h2>
+   <p class="sub" style="margin:4px 0 8px">Si tu ne peux pas en parler à tes parents, c'est ok. Mais ne reste pas seule avec tes questions.</p>
+   ${step('🏫','L\'infirmière ou l\'infirmier de l\'école','Ils sont là pour t\'écouter.')}
+   ${step('👭','Une personne de confiance','Une grande sœur, une tante, une amie, une prof.')}
+   ${step('💊','Un pharmacien ou un médecin','Tu peux poser tes questions sans te sentir jugée.')}
+   ${step('📞','Fil Santé Jeunes : 0 800 235 236','Gratuit et anonyme, tous les jours de 9 h à 23 h (pour les 12-25 ans). '+L('filsantejeunes.com','https://www.filsantejeunes.com'))}
+   ${step('🆘','Si quelqu\'un te fait du mal','ou te met mal à l\'aise, appelle le 119. C\'est gratuit.')}</div>
+  <div class="card"><h2>🩺 Va voir un médecin si…</h2>
+   <div class="tip">tu saignes tellement qu'une protection est pleine en 1 à 2 heures</div>
+   <div class="tip">tu as très mal ou tu te sens faible, ou fiévreuse</div>
+   <div class="tip">tu n'as toujours pas eu tes règles à 15 ans</div></div>
   <p class="note">Luna donne des informations générales, pas un avis médical. En cas de doute, parle à un adulte ou à un professionnel de santé.</p>`;
 }
 function tips(M){
@@ -937,6 +933,7 @@ function bind(M){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){bErr='Choisis une date.';render();return}
       bErr='';S.bud=Array.isArray(S.bud)?S.bud:[];S.bud.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d,c:bcat,a:Math.round(a*100)/100,n});save();bm=new Date(+d.slice(0,4),+d.slice(5,7)-1,1,12);render()});
     document.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{S.bud=(S.bud||[]).filter(x=>x.id!==b.dataset.bdel);save();render()});
+    document.querySelectorAll('[data-dop]').forEach(b=>b.onclick=()=>{dOpen=dOpen===b.dataset.dop?null:b.dataset.dop;render()});
     document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{view=b.dataset.go;render();scrollTo(0,0)});
     document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{factF=b.dataset.ff;render()});
     document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{remF=b.dataset.rf;remOpen=null;render()});
