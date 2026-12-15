@@ -586,11 +586,14 @@ const MN=()=>S.mname||'Lulu';
 const PV=['Propre ✨','Règles · jour 1','Règles · jour 2','Règles · jour 3','Règles · jour 4','Règles · jour 5','Phase folliculaire','Ovulation','Phase lutéale','Retard','Retard +5 j (si activé)'];
 const pvs=d=>d===0?{stain:0,lost:0,act:''}:d<=5?{stain:[.45,.8,1,.7,.5][d-1],lost:Math.min(d,4),act:'mens'}:{stain:0,lost:d===6?2:0,act:['fol','ov','lut','late','late'][d-6],test:d===10&&concerned()};
 function face(m){
-  const eyes=m==='sleepy'?'<path d="M-18 -2q6 5 12 0M6 -2q6 5 12 0" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>'
-   :m==='love'?'<text x="-20" y="5" font-size="17" fill="#e0507a">♥</text><text x="3" y="5" font-size="17" fill="#e0507a">♥</text>'
-   :'<ellipse class="eye" cx="-12" cy="-2" rx="4.5" ry="6" fill="#3a2a35"/><ellipse class="eye" cx="12" cy="-2" rx="4.5" ry="6" fill="#3a2a35"/><circle cx="-10.5" cy="-4.5" r="1.7" fill="#fff"/><circle cx="13.5" cy="-4.5" r="1.7" fill="#fff"/>';
-  const mouth=m==='care'?'M-8 15q8 5 16 0':m==='sleepy'?'M-4 16q4 4 8 0':'M-12 12q12 13 24 0';
-  return `<circle cx="-26" cy="10" r="7" fill="#ff7fa6" opacity=".6" filter="url(#bl1)"/><circle cx="26" cy="10" r="7" fill="#ff7fa6" opacity=".6" filter="url(#bl1)"/>${eyes}<path d="${mouth}" stroke="#3a2a35" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const ink='#2e1f2b';
+  const eye=x=>`<g class="eye"><ellipse cx="${x}" cy="-1" rx="6.2" ry="7.6" fill="${ink}"/><ellipse cx="${x}" cy="3.2" rx="4.4" ry="3.4" fill="#7a4a6e" opacity=".55"/><circle cx="${x-2.1}" cy="-4.2" r="2.7" fill="#fff"/><circle cx="${x+2.3}" cy="2.4" r="1.3" fill="#fff" opacity=".9"/></g>`;
+  const eyes=m==='sleepy'?`<path d="M-19 0q6.5 6.5 13 0M6 0q6.5 6.5 13 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+   :m==='love'?`<g fill="#ff4f86"><path transform="translate(-13 -1) scale(.95)" d="M0 6C-9 0 -9 -7 -4 -7 -1.5 -7 0 -5 0 -4 0 -5 1.5 -7 4 -7 9 -7 9 0 0 6z"/><path transform="translate(13 -1) scale(.95)" d="M0 6C-9 0 -9 -7 -4 -7 -1.5 -7 0 -5 0 -4 0 -5 1.5 -7 4 -7 9 -7 9 0 0 6z"/></g><circle cx="-16" cy="-5" r="1.4" fill="#fff"/><circle cx="10" cy="-5" r="1.4" fill="#fff"/>`
+   :eye(-14)+eye(14);
+  const mouth=m==='care'?'M-5 12q5 5 10 0':m==='sleepy'?'M-3 14q3 3 6 0':'M-7 11q3.5 5.5 7 0q3.5 5.5 7 0';
+  const blush=x=>`<ellipse cx="${x}" cy="11" rx="8.5" ry="5.6" fill="#ff7fa6" opacity=".55" filter="url(#bl1)"/><path d="M${x-3.5} 9.5l1.6-2.6M${x} 9.5l1.6-2.6M${x+3.5} 9.5l1.6-2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`;
+  return `${blush(-28)}${blush(28)}${eyes}<path d="${mouth}" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 let ST={stain:0,lost:0,act:'',test:false};
 function mstate(M){
