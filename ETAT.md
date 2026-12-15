@@ -29,6 +29,10 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Lulu (boule) : petite boule rose avec croissant de lune doré sur une antenne (variable `crown` dans `mascot()`), pour qu'on comprenne tout de suite l'idée
 - Mascottes (déc. 2026) : visage partagé `face()` refait en style kawaii (grands yeux brillants, joues rondes, bouche en ω) ; corps des mascottes « objets » (Lulu, goutte, lune, tampon, serviette, cœur) complétés par de petits bras qui bougent et des pieds sauf tampon et serviette (tableau `LM` dans `mascot()`) ; panda roux, loutre et lotus inchangés
 
+- Première fois (déc. 2026) : objectif = qu'une jeune fille puisse se débrouiller seule avec l'appli si elle ne peut pas en parler à ses parents. Onglet « 1ères règles » (Découvrir, `debutV()`), carte d'accueil « C'est ta toute première fois ? » tant qu'aucune règle n'est saisie, réponses du chat (`FIRST_T`, `HOWTO_T`, `NOPROT_T`, `STAIN_T`, `PARENTS_T`, `FEAR_T`, `SCHOOL_T`, `NORMAL_T`) et boutons rapides `QR1`. Numéros : Fil Santé Jeunes 0 800 235 236 (12-25 ans, 9 h-23 h, vérifié en ligne), 119 si danger
+- Bug corrigé : la question « comment veux-tu que je t'appelle ? » du chat prenait la première phrase écrite pour un prénom. Un prénom n'est accepté que s'il ressemble à un prénom
+- Écriture : plus d'écriture inclusive (« un·e médecin ») dans les textes, pour rester simple à lire
+
 ## À savoir
 - Anecdotes : 14 faits sur les règles dans les cultures et le monde (catégories Célébrations / Mots / Aujourd’hui), tous vérifiés par recherche web (déc. 2026). Ancien contenu histoire/corps/lune supprimé à la demande de l'utilisatrice
 - Quiz : 12 questions écrites de mémoire, réduites aux plus sûres, sources non vérifiées en ligne

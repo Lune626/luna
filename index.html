@@ -213,6 +213,7 @@ nav .bar{border-radius:30px;box-shadow:0 8px 30px #e8588a26,0 1px 0 #fff inset;b
 @media (prefers-reduced-motion:reduce){.wrap{animation:none}*{scroll-behavior:auto!important}}
 
 .aml,.amr{transform-box:fill-box;transform-origin:50% 10%;animation:wv 3.4s ease-in-out infinite}.amr{animation-delay:.6s;animation-direction:reverse}@keyframes wv{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+.seg button{white-space:nowrap;font-size:13px;padding-left:2px;padding-right:2px}
 </style>
 </head>
 <body>
@@ -278,7 +279,7 @@ mens:["Chaleur sur le ventre (bouillotte) : elle soulage les crampes.","Mange de
 fol:["L'énergie remonte : bon moment pour le sport intense et les nouveaux projets.","Les œstrogènes augmentent, la peau est souvent plus nette.","Pense aux protéines et aux légumes verts pour soutenir ton énergie."],
 ov:["Tu peux ressentir une légère douleur d'ovulation d'un seul côté, c'est fréquent.","C'est la période la plus fertile du cycle.","Glaire cervicale claire et filante, libido plus forte : signes habituels."],
 lut:["Les jours avant les règles, tu peux ressentir de l'irritabilité, de la fatigue ou des ballonnements. C'est fréquent et ça passe.","Réduis sel, caféine et alcool, privilégie magnésium (chocolat noir, amandes) et sommeil régulier.","Écoute ton corps : accorde-toi du repos et des activités qui font du bien."],
-late:["Un retard peut venir du stress, d'un voyage, d'une maladie ou d'une grossesse.","Si les retards se répètent, parles-en à un·e médecin ou une sage-femme."],
+late:["Un retard peut venir du stress, d'un voyage, d'une maladie ou d'une grossesse.","Si les retards se répètent, parles-en à un médecin ou une sage-femme."],
 none:["Marque le premier jour de tes dernières règles pour obtenir tes prévisions.","Plus tu enregistres de cycles, plus les prévisions sont précises."]};
 const SYMP=['Crampes','Maux de tête','Ballonnements','Fatigue','Seins sensibles','Acné','Mal de dos','Nausées','Envies sucrées','Insomnie'];
 const MOOD=['😊 Bien','😌 Calme','😢 Triste','😠 Irritable','😰 Anxieuse','🥰 Amoureuse'];
@@ -307,7 +308,8 @@ function home(M){
   let ring='',head='';
   if(!M.last){
     head=`<h1>Bienvenue sur Luna 🌙</h1><p class="sub">Ton compagnon de cycle, privé et gratuit.</p>`;
-    ring=`<div class="card hero"><p style="font-size:44px">🌸</p><h2>Commençons</h2><p class="sub">Indique le premier jour de tes dernières règles pour voir tes prévisions.</p></div>`;
+    ring=`<div class="card hero"><p style="font-size:44px">🌸</p><h2>Commençons</h2><p class="sub">Indique le premier jour de tes dernières règles pour voir tes prévisions.</p></div>
+      <div class="soft"><b>C'est ta toute première fois ? 🌸</b><br>Pas de panique, on t'explique tout, pas à pas, avec des mots simples.<br><button id="goDebut">Lire le guide →</button></div>`;
   }else{
     const p=Math.min(100,M.day/M.cyc*100);
     const dn=M.next?diff(M.next.start,t):null;
@@ -380,7 +382,7 @@ function cal(M){
 }
 const REM=[
  {id:'chaleur',i:'🔥',t:'Chaleur sur le ventre',tags:['Crampes','Mal de dos'],d:"Pose une bouillotte (ou un coussin chauffant) sur le bas-ventre pendant 15 à 20 minutes, enveloppée dans un tissu.",p:"Ne t'endors pas avec une bouillotte très chaude et protège ta peau."},
- {id:'gingembre',i:'🫚',t:'Tisane de gingembre',tags:['Nausées','Crampes','Ballonnements'],d:"Quelques rondelles de gingembre frais, 10 minutes dans de l'eau chaude. Un peu de miel si tu veux.",p:"À éviter ou à valider avec un·e professionnel·le en cas de grossesse ou de traitement anticoagulant."},
+ {id:'gingembre',i:'🫚',t:'Tisane de gingembre',tags:['Nausées','Crampes','Ballonnements'],d:"Quelques rondelles de gingembre frais, 10 minutes dans de l'eau chaude. Un peu de miel si tu veux.",p:"À éviter ou à valider avec un professionnel de santé en cas de grossesse ou de traitement anticoagulant."},
  {id:'camomille',i:'🌼',t:'Infusion de camomille',tags:['Avant les règles','Sommeil','Crampes'],d:"Une tasse tiède le soir, calmement, loin des écrans. Elle aide à se détendre avant de dormir.",p:"Évite-la en cas d'allergie aux plantes de la famille de l'ambroisie."},
  {id:'menthe',i:'🌿',t:'Infusion de menthe',tags:['Ballonnements','Nausées'],d:"Quelques feuilles fraîches 5 à 7 minutes dans l'eau chaude, à boire doucement après le repas.",p:"Déconseillée en cas de reflux. Une à deux tasses par jour suffisent."},
  {id:'massage',i:'🤲',t:'Massage doux du ventre',tags:['Crampes','Ballonnements'],d:"Des cercles lents dans le sens des aiguilles d'une montre, avec les mains chaudes, 5 minutes en respirant profondément.",p:"Arrête si la douleur augmente."},
@@ -543,12 +545,54 @@ function aideV(){
   <div class="soft"><b>Astuce</b><br>Pas de protection sur le moment ? Un linge propre plié, ou du papier toilette épais en dépannage, vaut mieux que rien : change-le souvent. Et n'hésite pas à demander à une amie ou à une pharmacie.</div>
   <p class="note">Les informations peuvent changer selon ta ville et le moment : vérifie auprès de l'organisme avant de te déplacer. Luna n'est pas affiliée à ces associations.</p>`;
 }
+
+function debutV(){
+  const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--vio);font-weight:600">${t}</a>`;
+  const it=(i,t,x)=>`<div class="fc"><span class="ri">${i}</span><div><p><b>${t}</b><br>${x}</p></div></div>`;
+  return `<p class="sub" style="margin-top:12px">Tes premières règles ? Respire, tout va bien 💜 Ici, tout est expliqué simplement, pas à pas. Tu peux tout faire avec Luna, même si tu ne peux pas en parler à tes parents.</p>
+  <div class="card"><h2>🌸 C'est quoi, ce qui m'arrive ?</h2>
+   ${it('🩸','C\'est normal et ce n\'est pas une maladie','Chaque mois, le corps prépare un petit « nid » dans le ventre. S\'il n\'est pas utilisé, il s\'en va avec un peu de sang. Ça arrive en général entre 9 et 15 ans.')}
+   ${it('🎨','À quoi ça ressemble','Du sang rouge, rose ou marron. Au début, il y en a souvent très peu. Ça dure en général de 2 à 7 jours.')}
+   ${it('✅','Tu peux tout faire comme d\'habitude','Aller à l\'école, faire du sport, te doucher, dormir. Rien n\'est interdit.')}</div>
+  <div class="card"><h2>👣 Maintenant, que faire ?</h2>
+   ${it('1️⃣','Va aux toilettes et respire','Tu as le temps. Personne ne peut le voir.')}
+   ${it('2️⃣','Mets une protection','Une serviette, c\'est le plus simple pour commencer. Pas de protection ? Plie du papier toilette épais en plusieurs couches dans ta culotte, en attendant.')}
+   ${it('3️⃣','Lave-toi les mains','Puis change de culotte si elle est tachée.')}
+   ${it('4️⃣','Note la date dans Luna','Sur l\'accueil, touche « Mes règles ont commencé ». Luna t\'aidera ensuite à prévoir les prochaines.')}
+   <button class="btn" data-go="home">🩸 Aller noter mes règles</button></div>
+  <div class="card"><h2>🩹 Mettre une serviette, pas à pas</h2>
+   ${it('1️⃣','Lave-toi les mains','')}
+   ${it('2️⃣','Enlève le papier','C\'est le papier sous la serviette, côté collant.')}
+   ${it('3️⃣','Colle-la au milieu de ta culotte','Si elle a des ailettes, replie-les autour de la culotte et colle-les dessous.')}
+   ${it('4️⃣','Change-la toutes les 4 à 6 heures','Ou plus tôt si elle est pleine. Pour la jeter : enroule-la dans du papier toilette ou son emballage et mets-la à la poubelle, pas dans les toilettes.')}</div>
+  <div class="card"><h2>🎒 À l'école et dehors</h2>
+   ${it('👜','Prépare une petite pochette','1 ou 2 protections et une culotte de rechange, dans ton sac ou ta trousse.')}
+   ${it('🧥','Une tache ?','Noue un pull ou une veste autour de la taille et va aux toilettes. Ça arrive à beaucoup de filles. Chez toi, rince à l\'eau froide avec un peu de savon : l\'eau chaude fixe la tache.')}
+   ${it('🙋','Tu peux demander','Tu peux demander à aller aux toilettes quand tu en as besoin. Une amie, l\'infirmerie ou un adulte de confiance peuvent te dépanner.')}</div>
+  <div class="card"><h2>😣 Si tu as mal au ventre</h2>
+   ${it('🔥','Chaleur et repos','Une bouillotte ou un bain chaud, une boisson chaude, une position confortable.')}
+   ${it('🚶','Bouger doucement','Une petite marche ou des étirements aident parfois.')}
+   ${it('💊','Si ça fait très mal','Dis-le à un adulte, à l\'infirmière de l\'école ou au pharmacien. Ils peuvent te donner quelque chose d\'adapté. Prends un médicament seulement avec l\'accord d\'un adulte.')}</div>
+  <div class="card"><h2>📅 Est-ce normal ?</h2>
+   ${it('🔁','Les règles sont souvent irrégulières au début','Pendant les deux premières années, elles peuvent revenir très espacées, parfois après plusieurs semaines ou mois. C\'est courant.')}
+   ${it('🩺','Va voir un médecin si','tu saignes tellement qu\'une protection est pleine en 1 à 2 heures, si tu as très mal, si tu te sens faible ou fiévreuse, ou si tu n\'as toujours pas eu tes règles à 15 ans.')}</div>
+  <div class="card"><h2>💬 Je ne peux pas en parler à mes parents</h2>
+   <p class="sub" style="margin:6px 0 4px">C'est ok. Mais ne reste pas seule avec tes questions.</p>
+   ${it('🏫','L\'infirmière ou l\'infirmier de l\'école','Ils sont là pour écouter et t\'aider.')}
+   ${it('👭','Une personne de confiance','Une grande sœur, une tante, une amie, une prof de confiance.')}
+   ${it('💊','Un pharmacien ou un médecin','Tu peux poser tes questions sans te sentir jugée.')}
+   ${it('📞','Fil Santé Jeunes : 0 800 235 236','Gratuit et anonyme, tous les jours de 9 h à 23 h, pour les 12-25 ans. '+L('filsantejeunes.com','https://www.filsantejeunes.com'))}
+   ${it('🆘','Si quelqu\'un te fait du mal','ou te met mal à l\'aise, appelle le 119, c\'est gratuit et on t\'écoute.')}
+   <button class="btn alt" data-tt="aide">🆓 Trouver des protections gratuites</button></div>
+  <p class="note">Luna donne des informations générales, pas un avis médical. En cas de doute, parle à un adulte ou à un professionnel de santé.</p>`;
+}
 function tips(M){
   const ph=phase(M),k=ph?ph.k:'none';
   const sec=(t,a)=>`<div class="card"><h2>${t}</h2>${a.map(x=>`<div class="tip">${x}</div>`).join('')}</div>`;
-  const seg=`<div class="seg">${[['conseils','Conseils'],['remedes','Remèdes'],['budget','Budget'],['aide','Aide']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
+  const seg=`<div class="seg">${[['debut','1ères règles'],['conseils','Conseils'],['remedes','Remèdes'],['budget','Budget'],['aide','Aide']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
   let body;
-  if(tipsTab==='remedes')body=remedies();
+  if(tipsTab==='debut')body=debutV();
+  else if(tipsTab==='remedes')body=remedies();
   else if(tipsTab==='budget')body=budgetV();
   else if(tipsTab==='aide')body=aideV();
   else body=`<p class="sub" style="margin-top:12px">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
@@ -581,7 +625,7 @@ const concerned=()=>S.ctx==='active'||S.ctx==='ttc';
 function lateText(M){
   const l=M.ld;
   if(concerned())return l>=5?`Tes règles ont ${l} jours de retard. Si tu as un doute, un test de grossesse peut t'aider. Ça peut aussi être autre chose (stress, voyage, fatigue…) 💜`:`Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive souvent : on attend encore un peu.`;
-  return `Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive : stress, voyage, fatigue, changement de rythme… Si les retards se répètent, parles-en à un·e médecin.`;
+  return `Tes règles ont ${l} jour${l>1?'s':''} de retard. Ça arrive : stress, voyage, fatigue, changement de rythme… Si les retards se répètent, parles-en à un médecin.`;
 }
 const SKINS=[['boule','Lulu'],['goutte','Goutte'],['lune','Lune'],['tampon','Tampon'],['serviette','Serviette'],['fleur','Lotus'],['coeur','Cœur'],['panda','Panda roux'],['loutre','Loutre']];
 const MN=()=>S.mname||'Lulu';
@@ -769,7 +813,7 @@ function summary(M){
 }
 function greet(M){
   const ph=phase(M),st=streak(),dn=M.next?diff(M.next.start,M.t):null;let t;
-  if(!M.last)t=`Coucou${nm()} ! Je suis ${MN()} 🌙 Dis-moi quand ont commencé tes dernières règles, je m'occupe du reste.`;
+  if(!M.last)t=`Coucou${nm()} ! Je suis ${MN()} 🌙 Dis-moi quand ont commencé tes dernières règles, je m'occupe du reste. Si ce sont tes toutes premières règles, dis-le-moi : je t'explique tout 💜`;
   else if(ph.k==='late')t=`Hum${nm()}… ${concerned()&&M.ld>=5?`tes règles ont ${M.ld} jours de retard. Je suis là 💜`:lateText(M)}`;
   else if(ph.k==='mens')t=`Jour ${M.day} de tes règles${nm()}. Bouillotte, eau chaude et repos : prends soin de toi 💧`;
   else if(dn!==null&&dn>=0&&dn<=3)t=`Tes règles arrivent ${dn===0?"aujourd'hui":'dans '+dn+' jour'+(dn>1?'s':'')}${nm()} ! Pense à avoir tes protections sous la main.`;
@@ -786,33 +830,55 @@ function mascotCard(M){
   const L=S.logs[iso(M.t)]||{};
   const ci=L.mood?'':`<div class="lab" style="margin:12px 0 6px">Comment te sens-tu aujourd'hui ?</div><div class="chips mood">${MOOD.map(x=>`<button class="chip m" data-ci="${x}">${x}</button>`).join('')}</div>`;
   return `<div class="card"><div class="mas"><span id="mpet" style="cursor:pointer">${mascot(lulMood(M))}</span><div class="bub" id="bub">${esc(greet(M))}</div></div>${ci}
-  ${ST.test?`<div class="soft"><p>💜 Ton retard dure depuis <b>${M.ld} jours</b>. Si tu as un doute, un test peut t'aider, mais ça peut aussi être autre chose (stress, voyage…). Si le doute persiste, parles-en à un·e professionnel·le de santé.</p><button id="hideT">Masquer ce message</button></div>`:''}
+  ${ST.test?`<div class="soft"><p>💜 Ton retard dure depuis <b>${M.ld} jours</b>. Si tu as un doute, un test peut t'aider, mais ça peut aussi être autre chose (stress, voyage…). Si le doute persiste, parles-en à un médecin ou une sage-femme.</p><button id="hideT">Masquer ce message</button></div>`:''}
    <button class="ghost" id="goChat">💬 Discuter avec ${MN()}</button></div>`;
 }
 
 // ---------- chat ----------
 let chat=[],awaitName=false;
+const QR1=['C\'est mes premières règles','Comment mettre une serviette ?','Je n\'ai pas de protection','Je n\'ose pas en parler à mes parents','J\'ai peur','J\'ai mal au ventre'];
 const QR=['Comment je me sens','J\'ai mal au ventre','Mes prévisions','Mon suivi','Un conseil','Je suis fatiguée'];
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const SYMK=[[/crampe|ventre|douleur|mal au bas/,'Crampes'],[/tete|migraine/,'Maux de tête'],[/ballon/,'Ballonnements'],[/fatigu|epuis|creve/,'Fatigue'],[/seins/,'Seins sensibles'],[/acne|bouton/,'Acné'],[/\bdos\b|lombaire/,'Mal de dos'],[/nause|vomi/,'Nausées'],[/sucr|chocolat|grignot/,'Envies sucrées'],[/insomn|dormir|sommeil/,'Insomnie']];
 const MOODK=[[/triste|deprim|pleur|cafard/,'😢 Triste'],[/anxi|stress|angoiss/,'😰 Anxieuse'],[/irrit|enerv|colere|agac/,'😠 Irritable'],[/calme|serein|zen/,'😌 Calme'],[/amoureu|love/,'🥰 Amoureuse'],[/\bbien\b|content|heureu|super|genial|en forme/,'😊 Bien']];
-const SYMADV={'Crampes':"Une bouillotte sur le ventre, une boisson chaude et des étirements doux aident souvent. Si la douleur t'empêche de vivre normalement, parles-en à un·e médecin.",'Maux de tête':"Hydrate-toi, repose-toi au calme. Les maux de tête liés aux hormones sont fréquents juste avant les règles.",'Ballonnements':"Réduis le sel et les boissons gazeuses, bois de l'eau et marche un peu.",'Fatigue':"Les hormones fatiguent, surtout en phase lutéale et pendant les règles. Dors un peu plus et mange du fer (lentilles, épinards).",'Seins sensibles':"C'est très courant avant les règles. Un soutien-gorge confortable et moins de caféine peuvent aider.",'Acné':"Les poussées sont liées aux hormones. Nettoie ta peau avec douceur, sans frotter.",'Mal de dos':"De la chaleur et des étirements doux du bas du dos font du bien.",'Nausées':"Mange de petites quantités, bois du thé au gingembre. Si ça dure, consulte.",'Envies sucrées':"Normal ! Un carré de chocolat noir, c'est très bien 🍫 (riche en magnésium).",'Insomnie':"Évite les écrans le soir, garde une température fraîche dans la chambre."};
+const SYMADV={'Crampes':"Une bouillotte sur le ventre, une boisson chaude et des étirements doux aident souvent. Si la douleur t'empêche de vivre normalement, parles-en à un médecin.",'Maux de tête':"Hydrate-toi, repose-toi au calme. Les maux de tête liés aux hormones sont fréquents juste avant les règles.",'Ballonnements':"Réduis le sel et les boissons gazeuses, bois de l'eau et marche un peu.",'Fatigue':"Les hormones fatiguent, surtout en phase lutéale et pendant les règles. Dors un peu plus et mange du fer (lentilles, épinards).",'Seins sensibles':"C'est très courant avant les règles. Un soutien-gorge confortable et moins de caféine peuvent aider.",'Acné':"Les poussées sont liées aux hormones. Nettoie ta peau avec douceur, sans frotter.",'Mal de dos':"De la chaleur et des étirements doux du bas du dos font du bien.",'Nausées':"Mange de petites quantités, bois du thé au gingembre. Si ça dure, consulte.",'Envies sucrées':"Normal ! Un carré de chocolat noir, c'est très bien 🍫 (riche en magnésium).",'Insomnie':"Évite les écrans le soir, garde une température fraîche dans la chambre."};
+const FIRST_T="Bravo de me l'avoir dit 💜 Tu n'es pas seule et il n'y a aucune honte : c'est normal, ton corps grandit.\n\nCe qui se passe : un peu de sang sort doucement pendant quelques jours (2 à 7 en général). Il peut être rouge, rose ou marron, et il y en a souvent peu au début.\n\nMaintenant :\n1. Mets une protection (une serviette, c'est le plus simple pour commencer).\n2. Si tu n'en as pas, plie du papier toilette épais dans ta culotte en attendant.\n3. Lave-toi les mains.\n\nSur l'accueil, touche « Mes règles ont commencé » pour que je note la date. Tu peux aussi me demander : « Comment mettre une serviette ? », « Je n'ai pas de protection » ou « Je n'ose pas en parler ».";
+const HOWTO_T="Comment mettre une serviette :\n1. Lave-toi les mains.\n2. Enlève le papier sous la serviette (le côté collant).\n3. Colle-la bien au milieu de ta culotte. Si elle a des ailettes, replie-les autour de la culotte et colle-les dessous.\n4. Remets ta culotte, c'est fini !\n\nChange-la toutes les 4 à 6 heures, ou plus tôt si elle est pleine. Pour la jeter, enroule-la dans du papier toilette ou son emballage et mets-la à la poubelle (pas dans les toilettes, elles se bouchent).";
+const NOPROT_T="Pas de protection pour le moment ? Pas de panique 💜\n• Plie du papier toilette épais en plusieurs couches et mets-le dans ta culotte. Change-le souvent.\n• Demande à une amie, à un adulte de confiance, à l'infirmerie de l'école ou à une pharmacie.\n• Il existe aussi des protections gratuites : regarde Découvrir, puis Aide.";
+const STAIN_T="Une tache, ça arrive à tout le monde, vraiment 🌸\n• Rince vite à l'eau FROIDE (pas chaude, la chaleur fixe la tache) avec un peu de savon.\n• À l'école : noue un pull ou une veste autour de la taille et va aux toilettes.\n• Garde dans ton sac une protection et une culotte de rechange dans une petite pochette.";
+const PARENTS_T="Si tu ne peux pas en parler à tes parents, c'est ok 💜 Mais ne reste pas seule avec tes questions. Tu peux en parler à :\n• l'infirmière ou l'infirmier de ton école\n• une grande sœur, une tante, une amie ou une prof de confiance\n• un pharmacien ou un médecin\n• Fil Santé Jeunes : 0 800 235 236 (gratuit, anonyme, tous les jours de 9 h à 23 h, pour les 12-25 ans)\n\nEt si quelqu'un te fait du mal ou te met mal à l'aise, appelle le 119 (gratuit).";
+const FEAR_T="C'est normal d'avoir un peu peur ou d'être gênée : beaucoup de filles se sentent comme ça pour leurs premières règles 💜 Tout le monde (ou presque) passe par là. Respire, tu gères très bien. Tu peux me poser toutes tes questions.";
+const SCHOOL_T="À l'école : garde 1 ou 2 protections dans ton sac ou ta trousse, et une culotte de rechange. Tu peux demander à aller aux toilettes quand tu en as besoin. Si tu es prise au dépourvu, demande à une amie ou à l'infirmerie, ou plie du papier toilette en attendant.";
+const NORMAL_T="Au début, c'est normal que les règles soient irrégulières (parfois plusieurs semaines ou mois entre deux la première année), qu'il y en ait peu, et que la couleur change (rose, rouge, marron). Elles durent en général de 2 à 7 jours. Tu peux aller à l'école, faire du sport et te doucher comme d'habitude.\n\nVa voir un médecin si la protection est pleine en 1 à 2 heures, si tu as très mal ou si tu te sens faible.";
 function reply(txt,M){
-  if(awaitName){awaitName=false;S.name=txt.trim().slice(0,20);save();return `Enchantée ${esc(S.name)} ! 💜 Je suis là pour t'écouter et suivre ton cycle.`}
+  if(awaitName){awaitName=false;
+    const nm0=txt.trim().replace(/^(je m'appelle|moi c'est|appelle[- ]moi|c'est)\s+/i,'').replace(/[.!]+$/,'');
+    const looksName=nm0.length>0&&nm0.length<=20&&nm0.split(/\s+/).length<=2&&/^[\p{L}'’ -]+$/u.test(nm0)&&!/regle|mal|peur|aide|serviette|protection|parent|tache|pourquoi|comment|\?/i.test(norm(nm0));
+    if(looksName){S.name=nm0;save();return `Enchantée ${esc(S.name)} ! 💜 Je suis là pour t'écouter et suivre ton cycle.`}}
   const t=norm(txt),out=[];
   for(const[r,k]of SYMK)if(r.test(t)){logToday({sym:k});out.push(`Je note « ${k} » pour aujourd'hui. ${SYMADV[k]}`);break}
   for(const[r,k]of MOODK)if(r.test(t)){logToday({mood:k});out.push(`Merci de me le dire. J'ai noté ton humeur : ${k}.${/triste|anxi/i.test(k)?" Je suis là. Respire profondément, une pause ou parler à quelqu'un de proche peut aider 💜":" Ça fait plaisir ✨"}`);break}
+  let ft=false;
+  const A=(c,r)=>{if(c){ft=true;out.push(r)}};
+  A(/premiere fois|premieres regles|1ere fois|1eres regles|jamais eu (mes )?regles|mes regles (viennent|sont arrivees|sont la)|j'ai mes regles|je saigne/.test(t)&&!/pas (mes )?premiere/.test(t),FIRST_T);
+  A(/serviette|comment.*(mettre|utiliser|changer).*protection|mettre.*protection/.test(t),HOWTO_T);
+  A(/pas de protection|aucune protection|sans protection|plus de protection|rien pour (me )?proteger/.test(t),NOPROT_T);
+  A(/tache|vetement|\bfuite|\bfuit\b/.test(t),STAIN_T);
+  A(/parents|maman|papa|\bmere\b|\bpere\b|\bose\b|en parler|parler a/.test(t),PARENTS_T);
+  A(/\bpeur\b|inquiet|\bgenee?\b|\bhonte\b/.test(t),FEAR_T);
+  A(/ecole|college|lycee|\bclasse\b/.test(t),SCHOOL_T);
+  A(/normal/.test(t)&&/regle|saign|sang|cycle/.test(t),NORMAL_T);
   if(/comment je me sens|humeur/.test(t)&&!out.length)out.push("Dis-moi : tu te sens plutôt bien, calme, triste, irritable, anxieuse ou amoureuse ? Ou écris un symptôme (crampes, fatigue…).");
-  if(/prevision|prochain|quand|regles/.test(t)&&!/comment/.test(t)){
+  if(!ft&&/prevision|prochain|quand|regles/.test(t)&&!/comment/.test(t)){
     if(!M.last)out.push("Je n'ai pas encore tes règles. Touche « Mes règles ont commencé » sur l'accueil ou un jour du calendrier.");
     else{const dn=diff(M.next.start,M.t);out.push(`Prochaines règles prévues le ${fmt(M.next.start)} (${dn>0?'dans '+dn+' j':dn===0?"aujourd'hui":'retard de '+(-dn)+' j'}).\nCycle moyen : ${M.cyc} j${M.auto?'':' (réglage, je m’affinerai avec tes cycles)'}.`)}}
   if(/fertile|ovul|bebe|enceinte|grossesse|retard/.test(t)){
-    if(/enceinte|grossesse|test/.test(t))out.push("Si tu as un doute, un test de grossesse est fiable à partir du jour de retard des règles. Fais-le le matin si possible, et parles-en à un·e professionnel·le de santé si tu as des questions. Un retard peut aussi avoir d'autres causes 💜");
-    else if(/retard/.test(t))out.push(M.ld>=1?lateText(M):"Un retard peut venir du stress, d'un voyage, d'une maladie ou d'autres causes. Si les retards se répètent, parles-en à un·e médecin ou une sage-femme.");
+    if(/enceinte|grossesse|test/.test(t))out.push("Si tu as un doute, un test de grossesse est fiable à partir du jour de retard des règles. Fais-le le matin si possible, et parles-en à un médecin ou une sage-femme si tu as des questions. Un retard peut aussi avoir d'autres causes 💜");
+    else if(/retard/.test(t))out.push(M.ld>=1?lateText(M):"Un retard peut venir du stress, d'un voyage, d'une maladie ou d'autres causes. Si les retards se répètent, parles-en à un médecin ou une sage-femme.");
     else if(M.next)out.push(`Ovulation estimée : ${fmt(M.next.ov)}. Fenêtre fertile : ${fmt(M.next.fs)} → ${fmt(M.next.fe)}.\n⚠️ Ce sont des estimations : ne m'utilise pas comme contraception.`)}
   if(/suivi|bilan|resume|stat/.test(t))out.push(summary(M));
   if(/conseil|astuce/.test(t)){const ph=phase(M);out.push(pick(TIPS[ph?ph.k:'none']))}
-  if(/medecin|urgence|saignement|abondant|caillot|fievre/.test(t))out.push("Consulte un·e médecin si : règles très abondantes (protection saturée en 1 à 2 h), caillots volumineux, douleurs insupportables, saignements entre les règles. Fièvre ou malaise avec un tampon : retire-le et va aux urgences.");
+  if(/medecin|urgence|saignement|abondant|caillot|fievre/.test(t))out.push("Consulte un médecin si : règles très abondantes (protection saturée en 1 à 2 h), caillots volumineux, douleurs insupportables, saignements entre les règles. Fièvre ou malaise avec un tampon : retire-le et va aux urgences.");
   if(/merci/.test(t))out.push(pick(["Avec plaisir 💜","De rien, je suis là !","Toujours là pour toi 🌙"]));
   if(/^(bonjour|salut|coucou|hello|hey)/.test(t))out.push(greet(M));
   if(/qui es|ton nom|t'appelles/.test(t))out.push(`Je suis ${MN()}, la mascotte de Luna 🌙 Je ne suis pas médecin : je suis un petit programme qui t'aide à suivre ton cycle.`);
@@ -824,7 +890,7 @@ function chatV(M){
   if(!chat.length){chat.push({u:0,t:greet(M)});if(!S.name){chat.push({u:0,t:"Au fait, comment veux-tu que je t'appelle ?"});awaitName=true}}
   return `<div class="mas" style="margin-top:4px">${mascot(lulMood(M))}<div><h1>${esc(MN())}</h1><p class="sub">Ta compagne de cycle · réponses automatiques</p></div></div>
   <div class="chat" id="chat">${chat.map(m=>`<div class="msg ${m.u?'u':'l'}">${esc(m.t)}</div>`).join('')}</div>
-  <div class="qr">${QR.map(x=>`<button class="chip" data-q="${esc(x)}">${x}</button>`).join('')}</div>
+  <div class="qr">${(M.last?QR:QR1).map(x=>`<button class="chip" data-q="${esc(x)}">${x}</button>`).join('')}</div>
   <form class="send" id="sf"><input id="ci" placeholder="Écris à ${esc(MN())}…" autocomplete="off"><button>➤</button></form>`;
 }
 function say(txt){
@@ -849,6 +915,7 @@ function bind(M){
     q('#logToday').onclick=()=>openDay(iso(M.t));
     q('#mpet').onclick=()=>{const e=q('#mpet svg');e.style.animation='none';void e.getBoundingClientRect();e.style.animation='hop .5s';q('#bub').textContent=pick(CUTE)};
     q('#hideT')&&(q('#hideT').onclick=()=>{S.hideFor=iso(M.last.start);save();render()});
+    q('#goDebut')&&(q('#goDebut').onclick=()=>{view='tips';tipsTab='debut';render();scrollTo(0,0)});
     q('#goCult')&&(q('#goCult').onclick=()=>{view='tips';tipsTab='conseils';render();scrollTo(0,0)});
     q('#goChat').onclick=()=>{view='chat';render();scrollTo(0,0)};
     document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{logToday({mood:b.dataset.ci});render()});
@@ -870,6 +937,7 @@ function bind(M){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){bErr='Choisis une date.';render();return}
       bErr='';S.bud=Array.isArray(S.bud)?S.bud:[];S.bud.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d,c:bcat,a:Math.round(a*100)/100,n});save();bm=new Date(+d.slice(0,4),+d.slice(5,7)-1,1,12);render()});
     document.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{S.bud=(S.bud||[]).filter(x=>x.id!==b.dataset.bdel);save();render()});
+    document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{view=b.dataset.go;render();scrollTo(0,0)});
     document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{factF=b.dataset.ff;render()});
     document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{remF=b.dataset.rf;remOpen=null;render()});
     document.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{remOpen=remOpen===b.dataset.rem?null:b.dataset.rem;render()});
