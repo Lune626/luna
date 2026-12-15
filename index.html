@@ -326,7 +326,7 @@ function home(M){
    (M.P.length?`<div class="card"><h2>Historique</h2><div class="hist">${M.P.slice().reverse().slice(0,6).map((p,i,a)=>{
      const n=M.P.indexOf(p),prev=M.P[n-1];
      return `<div><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})}</span><span class="sub">${diff(p.end,p.start)+1} j de règles${prev?' · cycle '+diff(p.start,prev.start)+' j':''}</span></div>`}).join('')}</div></div>`:'')+
-   `<div class="card ff"><b>💡 Le saviez-vous ?</b><p>${factOfDay().t}</p><button id="goCult">Découvrir plus →</button></div>`+
+   `<div class="card ff"><b>💡 Pour toi aujourd'hui</b><p>${(()=>{const a=TIPS[ph?ph.k:'none'],n=Math.floor(t.getTime()/864e5);return a[n%a.length]})()}</p><button id="goCult">Tous les conseils →</button></div>`+
    `<p class="note">Luna fournit des estimations, pas un avis médical. Ne l'utilise pas comme moyen de contraception.</p>`;
 }
 function phName(d,cyc,plen){
@@ -530,20 +530,29 @@ function aideV(){
   <div class="card"><h2>💶 Prises en charge</h2>
    ${it('🌿','Culottes et coupes menstruelles','En pharmacie, une partie du prix est remboursée (60 % pour les moins de 26 ans, 100 % avec la C2S, dans la limite de 2 protections par période de 12 mois). Les règles peuvent évoluer : vérifie sur '+L('ameli.fr','https://www.ameli.fr')+' ou demande à ta pharmacie.')}
    ${it('🩺','Besoin d\'un conseil ?','Le Planning familial et les centres de santé peuvent t\'écouter et t\'orienter, sans jugement. '+L('planning-familial.org','https://www.planning-familial.org'))}</div>
+  <div class="card"><h2>🚑 Quand appeler ou consulter vite</h2>
+   ${it('⚠️','Appelle le 15 ou le 112 si','tu as de la fièvre, un malaise, des vomissements, des vertiges ou une éruption pendant que tu portes un tampon ou une coupe : retire-le tout de suite. C\'est peut-être un choc toxique, qui demande une prise en charge rapide.')}
+   ${it('🩸','Consulte vite si','tes règles saturent une protection en moins d\'1 à 2 h pendant plusieurs heures, si tu as des douleurs très fortes que rien ne soulage, ou si tu te sens très faible.')}
+   ${it('💬','Douleurs qui reviennent chaque mois ?','Des règles très douloureuses ne sont pas « normales » et peuvent venir d\'une endométriose. Parles-en à un médecin ou une sage-femme. L\'association EndoFrance informe et accompagne : '+L('endofrance.org','https://www.endofrance.org'))}</div>
+  <div class="card"><h2>🛍️ Faire baisser le coût</h2>
+   ${it('♻️','Le réutilisable','Coupe ou culottes coûtent plus cher au départ mais durent plusieurs années. Pense à la prise en charge ci-dessus avant d\'acheter.')}
+   ${it('🏷️','Acheter malin','Les marques de distributeur, les grands formats et les promotions sont souvent bien moins chers. Note tes achats dans l\'onglet Budget pour voir ce que ça change.')}
+   ${it('👭','Partager et demander','Une amie, une sœur ou une pharmacie peuvent te dépanner. Demander n\'a rien de honteux.')}</div>
   <div class="soft"><b>Astuce</b><br>Pas de protection sur le moment ? Un linge propre plié, ou du papier toilette épais en dépannage, vaut mieux que rien : change-le souvent. Et n'hésite pas à demander à une amie ou à une pharmacie.</div>
   <p class="note">Les informations peuvent changer selon ta ville et le moment : vérifie auprès de l'organisme avant de te déplacer. Luna n'est pas affiliée à ces associations.</p>`;
 }
 function tips(M){
   const ph=phase(M),k=ph?ph.k:'none';
   const sec=(t,a)=>`<div class="card"><h2>${t}</h2>${a.map(x=>`<div class="tip">${x}</div>`).join('')}</div>`;
-  const seg=`<div class="seg">${[['conseils','Conseils'],['remedes','Remèdes'],['budget','Budget'],['aide','Aide'],['culture','Culture']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
+  const seg=`<div class="seg">${[['conseils','Conseils'],['remedes','Remèdes'],['budget','Budget'],['aide','Aide']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
   let body;
   if(tipsTab==='remedes')body=remedies();
   else if(tipsTab==='budget')body=budgetV();
   else if(tipsTab==='aide')body=aideV();
-  else if(tipsTab==='culture')body=cultureV(M);
   else body=`<p class="sub" style="margin-top:12px">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
     sec('Pour toi en ce moment',TIPS[k])+
+    sec('Soulager les douleurs',["La chaleur (bouillotte, bain chaud) détend l'utérus et calme les crampes.","Bouger doucement aide : marche, yoga, étirements, position du bébé (à genoux, front au sol).","Un massage doux du bas-ventre ou du bas du dos peut soulager.","Pour un médicament contre la douleur, demande conseil à ton pharmacien ou à ton médecin : il choisira le bon selon toi.","Dors assez, mange léger et bois de l'eau ou une tisane chaude."])+
+    sec('Bien utiliser sa protection',["<b>Serviette</b> : change-la toutes les 4 à 6 h, ou plus tôt si elle est pleine.","<b>Tampon</b> : toutes les 4 à 8 h au maximum, avec l'absorption la plus faible qui convient. Pas la nuit au-delà de 8 h.","<b>Coupe menstruelle</b> : se vide toutes les 8 à 12 h environ (selon le modèle), se lave et se désinfecte entre deux cycles.","<b>Culotte menstruelle</b> : suis la notice du modèle, lave-la à l'eau froide ou tiède, sans adoucissant.","Lave-toi les mains avant et après tout changement.","Le mieux est la protection qui te convient et que tu peux te payer : il n'y en a pas de « meilleure »."])+
     sec('Quand consulter ?',["Règles très abondantes (protection saturée en moins d'1 h – 2 h) ou caillots volumineux.","Douleurs qui t'empêchent de vivre normalement (possible endométriose).","Cycles très irréguliers (< 21 j ou > 35 j) ou absence de règles depuis plus de 3 mois.","Saignements entre les règles ou après les rapports.","Fièvre, malaise ou éruption avec un tampon : retire-le et consulte en urgence (choc toxique)."])+
     sec('Les phases du cycle',["<b>Menstruation</b> : les règles, jours 1 à 5 environ.","<b>Phase folliculaire</b> : juste après les règles, le corps prépare un ovule et l'énergie monte.","<b>Ovulation</b> : libération de l'ovule, ~14 jours avant les prochaines règles.","<b>Phase lutéale</b> : après l'ovulation, le corps se prépare aux prochaines règles. Tu peux être plus fatiguée ou plus sensible."]);
   return `<h1>Découvrir</h1>${seg}${body}`;
@@ -826,7 +835,7 @@ function bind(M){
     q('#logToday').onclick=()=>openDay(iso(M.t));
     q('#mpet').onclick=()=>{const e=q('#mpet svg');e.style.animation='none';void e.getBoundingClientRect();e.style.animation='hop .5s';q('#bub').textContent=pick(CUTE)};
     q('#hideT')&&(q('#hideT').onclick=()=>{S.hideFor=iso(M.last.start);save();render()});
-    q('#goCult')&&(q('#goCult').onclick=()=>{view='tips';tipsTab='culture';render();scrollTo(0,0)});
+    q('#goCult')&&(q('#goCult').onclick=()=>{view='tips';tipsTab='conseils';render();scrollTo(0,0)});
     q('#goChat').onclick=()=>{view='chat';render();scrollTo(0,0)};
     document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{logToday({mood:b.dataset.ci});render()});
   }

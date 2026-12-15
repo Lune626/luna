@@ -18,9 +18,10 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Sauvegarde / import JSON (Réglages > Mes données) : partage natif sur mobile, sinon téléchargement ; import validé + confirmation, remplace les données
 - Chat avec Lulu (réponses par mots-clés, pas d'IA)
 - Barre du bas flottante, mascotte au centre
-- Découvrir : Conseils, Remèdes de grand-mère (10), Budget, Aide, Culture (lune du jour, règles et lune, anecdotes culturelles, fait de la semaine, actualités)
+- Découvrir : Conseils (dont soulager les douleurs, bien utiliser sa protection), Remèdes de grand-mère (10), Budget, Aide (voir plus bas). Choix de l'utilisatrice (déc. 2026) : l'appli ne garde que ce qui aide pour les règles ; l'onglet Culture (lune, anecdotes, fait de la semaine, actualités) et le quiz ne sont plus affichés (code `cultureV`, `FACTS`, `quizCard`, `quiz.json`, `actualites.json` conservés mais inutilisés)
+- Accueil : carte « Pour toi aujourd'hui » = un conseil selon la phase du cycle (remplace « Le saviez-vous ? »). Le bouton 🌙 du calendrier (lune optionnelle) reste
 - Budget (déc. 2026) : dépenses par catégorie (serviettes, tampons, coupe/culotte, antidouleurs, autre), navigation par mois, total, moyenne mensuelle et estimation annuelle. Données dans `S.bud` (liste de {id,d,c,a,n}), incluses dans la sauvegarde JSON
-- Aide (déc. 2026) : où trouver des protections gratuites (appli Reglà / Règles Élémentaires, universités et CROUS, associations d'aide, mairie/CCAS, hébergements) et prises en charge (culottes/coupes : 60 % moins de 26 ans, 100 % C2S, vérifié en ligne déc. 2026 mais susceptible d'évoluer). Contenu statique dans `aideV()`, à garder à jour
+- Aide (déc. 2026, complétée : urgences et signes d'alerte, choc toxique, endométriose/EndoFrance, faire baisser le coût) : où trouver des protections gratuites (appli Reglà / Règles Élémentaires, universités et CROUS, associations d'aide, mairie/CCAS, hébergements) et prises en charge (culottes/coupes : 60 % moins de 26 ans, 100 % C2S, vérifié en ligne déc. 2026 mais susceptible d'évoluer). Contenu statique dans `aideV()`, à garder à jour
 - Le quiz n'est plus affiché dans Culture à la demande de l'utilisatrice (code `quizCard` et `quiz.json` conservés mais inutilisés)
 
 - Interface refondue (déc. 2026) : bloc CSS « refonte douce (v2) » en fin de <style> (police arrondie, cartes douces, boutons pastel, humeurs en grille, animation d'entrée)
@@ -41,6 +42,5 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 - Activer GitHub Pages à la main (voir plus haut) : pas confirmé fait
 - Aide : ajouter des adresses/liens locaux selon la ville de l'utilisatrice ; re-vérifier les règles de remboursement de temps en temps
 - Budget : idée : budget mensuel cible, lien avec les jours de règles
-- Ajouter ~4 questions par mois dans quiz.json, brèves dans actualites.json (à écrire ensemble, relues avant publication)
 - Rappels (notifications) : nécessite Capacitor
 - Code de verrouillage, autres animaux, accessoires pour les mascottes
