@@ -479,7 +479,7 @@ function cultureV(M){
   const hist=M.P.slice(-6).reverse().map(p=>{const b=mIdx(moonAge(p.start));return `<div class="mrow"><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})}</span><span>${MPH[b][0]} ${MPH[b][1]}</span></div>`}).join('');
   const fo=factOfDay(),list=FACTS.filter(f=>factF==='Tous'||f.c===factF);
   const cats=['Tous','Célébrations','Mots','Aujourd’hui'];
-  return quizCard(M)+`<div class="card moon"><div class="mhead">${moonSvg(a,96)}<div><h2 style="margin:0">${MPH[i][0]} ${MPH[i][1]}</h2><p class="sub">Éclairée à ${ill} %</p><p class="sub" style="margin-top:6px">🌕 Pleine lune dans <b>${toFull} j</b><br>🌑 Nouvelle lune dans <b>${toNew} j</b></p></div></div>
+  return `<div class="card moon"><div class="mhead">${moonSvg(a,96)}<div><h2 style="margin:0">${MPH[i][0]} ${MPH[i][1]}</h2><p class="sub">Éclairée à ${ill} %</p><p class="sub" style="margin-top:6px">🌕 Pleine lune dans <b>${toFull} j</b><br>🌑 Nouvelle lune dans <b>${toNew} j</b></p></div></div>
    <div class="mstrip">${strip}</div>
    <div class="soft" style="margin-top:12px"><b>Idée du jour</b><br>${MIDEA[i]}</div>
    <p class="note">Pour le plaisir : les études ne montrent pas de lien fiable entre la lune et ton cycle. Elle accompagne les humains depuis toujours, alors pourquoi pas s'en inspirer pour se poser un peu ?</p></div>
@@ -489,12 +489,58 @@ function cultureV(M){
    <div class="card"><h2>Les règles dans le monde</h2><div class="qr" style="margin-top:8px">${cats.map(c=>`<button class="chip ${factF===c?'on':''}" data-ff="${c}">${c}</button>`).join('')}</div>
    ${list.map(f=>`<div class="fc"><span class="ri">${f.i}</span><div><small class="sub">${f.c}</small><p>${f.t}</p></div></div>`).join('')}</div>`;
 }
+
+const BCATS=[['Serviettes','🩹'],['Tampons','🌸'],['Coupe / culotte','🌿'],['Antidouleurs','💊'],['Autre','🛍️']];
+let bm=new Date(today().getFullYear(),today().getMonth(),1,12),bcat='Serviettes',bErr='';
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const bmk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+function budgetV(){
+  const all=Array.isArray(S.bud)?S.bud:[],k=bmk(bm);
+  const cur=all.filter(x=>(x.d||'').startsWith(k)).sort((a,b)=>b.d.localeCompare(a.d));
+  const tot=cur.reduce((t,x)=>t+x.a,0);
+  const by=BCATS.map(([c,i])=>[c,i,cur.filter(x=>x.c===c).reduce((t,x)=>t+x.a,0)]).filter(x=>x[2]>0);
+  const months={};all.forEach(x=>{const m=(x.d||'').slice(0,7);if(m)months[m]=(months[m]||0)+x.a});
+  const nm=Object.keys(months).length,avg=nm?Object.values(months).reduce((a,b)=>a+b,0)/nm:0;
+  const title=fmt(bm,{month:'long',year:'numeric'});
+  return `<p class="sub" style="margin-top:12px">Note ce que tu dépenses en protections et en confort pour voir ton budget mois par mois. Tout reste sur ton appareil.</p>
+  <div class="card"><div class="set" style="padding:0"><button class="chip" id="bPrev" aria-label="Mois précédent">‹</button><h2 style="margin:0;text-transform:capitalize">${title}</h2><button class="chip" id="bNext" aria-label="Mois suivant">›</button></div>
+   <div class="stat" style="margin-top:12px"><b>${eur(tot)}</b><span>dépensés ce mois-ci</span></div>
+   ${by.length?`<div class="hist" style="margin-top:10px">${by.map(([c,i,a])=>`<div><span>${i} ${c}</span><span class="sub">${eur(a)}</span></div>`).join('')}</div>`:''}
+   ${nm?`<p class="sub" style="margin-top:12px">📊 Moyenne : <b>${eur(avg)}</b> par mois (sur ${nm} mois suivi${nm>1?'s':''}) · environ <b>${eur(avg*12)}</b> par an</p>`:''}</div>
+  <div class="card"><h2>Ajouter une dépense</h2>
+   <div class="qr" style="margin-top:8px;flex-wrap:wrap">${BCATS.map(([c,i])=>`<button class="chip ${bcat===c?'on':''}" data-bc="${c}">${i} ${c}</button>`).join('')}</div>
+   <div class="set"><span>Montant (€)</span><input type="text" id="ba" inputmode="decimal" autocomplete="off" placeholder="0,00" style="width:90px;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit;text-align:right"></div>
+   <div class="set"><span>Date</span><input type="date" id="bd" value="${iso(today())}" style="border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit"></div>
+   <div class="set"><span>Note</span><input id="bn" maxlength="40" placeholder="facultatif" style="width:150px;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit"></div>
+   ${bErr?`<p class="sub" style="color:var(--rose)">${esc(bErr)}</p>`:''}
+   <button class="btn" id="bAdd">Ajouter</button></div>
+  ${cur.length?`<div class="card"><h2>Dépenses du mois</h2>${cur.map(x=>{const ic=(BCATS.find(c=>c[0]===x.c)||['','🛍️'])[1];return `<div class="set"><span>${ic} <b>${eur(x.a)}</b> <small class="sub">${fmt(D(x.d),{day:'numeric',month:'short'})} · ${esc(x.n||x.c)}</small></span><button class="chip" data-bdel="${x.id}" aria-label="Supprimer">✕</button></div>`}).join('')}</div>`:`<p class="sub" style="text-align:center;margin-top:14px">Aucune dépense notée ce mois-ci.</p>`}
+  <p class="note">Astuce : les protections réutilisables (coupe, culottes) coûtent plus cher au départ mais peuvent faire baisser ce budget sur la durée. Voir l'onglet Aide pour les prises en charge et les protections gratuites.</p>`;
+}
+function aideV(){
+  const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--vio);font-weight:600">${t}</a>`;
+  const it=(i,t,x)=>`<div class="fc"><span class="ri">${i}</span><div><p><b>${t}</b><br>${x}</p></div></div>`;
+  return `<p class="sub" style="margin-top:12px">Les règles coûtent cher, et ce n'est pas une honte d'avoir besoin d'aide. Voici où chercher des protections gratuites ou moins chères (France).</p>
+  <div class="card"><h2>🆓 Protections gratuites</h2>
+   ${it('📍','Trouver un lieu près de chez toi',`L'application Reglà (créée par l'association Règles Élémentaires) recense des lieux qui mettent des protections à disposition gratuitement. Son contenu est collaboratif : vérifie les horaires avant de te déplacer. ${L('regleselementaires.org','https://www.regleselementaires.org')}`)}
+   ${it('🎓','Si tu es étudiante','De nombreuses universités et résidences universitaires (CROUS) proposent des distributeurs ou des distributions gratuites. Renseigne-toi auprès du service de santé universitaire ou de l\'accueil de ton établissement.')}
+   ${it('🤝','Associations d\'aide','Les associations d\'aide alimentaire et de solidarité (Restos du Cœur, Secours populaire, Croix-Rouge, épiceries solidaires) proposent souvent des produits d\'hygiène. Appelle ou passe sur place pour demander, ce n\'est pas toujours affiché.')}
+   ${it('🏛️','Mairie et centre social','Le CCAS de ta mairie ou un centre social peut t\'orienter vers une aide locale. Certaines villes installent aussi des distributeurs dans des lieux publics.')}
+   ${it('🏠','Hébergement et accueil de jour','Les structures d\'hébergement et d\'accueil de jour travaillent avec des associations comme Règles Élémentaires pour distribuer des protections.')}</div>
+  <div class="card"><h2>💶 Prises en charge</h2>
+   ${it('🌿','Culottes et coupes menstruelles','En pharmacie, une partie du prix est remboursée (60 % pour les moins de 26 ans, 100 % avec la C2S, dans la limite de 2 protections par période de 12 mois). Les règles peuvent évoluer : vérifie sur '+L('ameli.fr','https://www.ameli.fr')+' ou demande à ta pharmacie.')}
+   ${it('🩺','Besoin d\'un conseil ?','Le Planning familial et les centres de santé peuvent t\'écouter et t\'orienter, sans jugement. '+L('planning-familial.org','https://www.planning-familial.org'))}</div>
+  <div class="soft"><b>Astuce</b><br>Pas de protection sur le moment ? Un linge propre plié, ou du papier toilette épais en dépannage, vaut mieux que rien : change-le souvent. Et n'hésite pas à demander à une amie ou à une pharmacie.</div>
+  <p class="note">Les informations peuvent changer selon ta ville et le moment : vérifie auprès de l'organisme avant de te déplacer. Luna n'est pas affiliée à ces associations.</p>`;
+}
 function tips(M){
   const ph=phase(M),k=ph?ph.k:'none';
   const sec=(t,a)=>`<div class="card"><h2>${t}</h2>${a.map(x=>`<div class="tip">${x}</div>`).join('')}</div>`;
-  const seg=`<div class="seg">${[['conseils','Conseils'],['remedes','Remèdes'],['culture','Culture']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
+  const seg=`<div class="seg">${[['conseils','Conseils'],['remedes','Remèdes'],['budget','Budget'],['aide','Aide'],['culture','Culture']].map(([k,t])=>`<button class="${tipsTab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>`;
   let body;
   if(tipsTab==='remedes')body=remedies();
+  else if(tipsTab==='budget')body=budgetV();
+  else if(tipsTab==='aide')body=aideV();
   else if(tipsTab==='culture')body=cultureV(M);
   else body=`<p class="sub" style="margin-top:12px">${ph?'Tu es en : '+ph.n:'Commence par enregistrer tes règles.'}</p>`+
     sec('Pour toi en ce moment',TIPS[k])+
@@ -793,6 +839,14 @@ function bind(M){
     document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{const t=b.dataset.qa,i=t.lastIndexOf(':'),id=t.slice(0,i),o=+t.slice(i+1);S.qz=S.qz||{};S.qz[id]=o;save();render()});
     q('#qb')&&(q('#qb').onclick=()=>{const cur=bonusQ!==null?bonusQ:weeklyQ();const pool=QUIZ.filter(x=>!qDone(x.id)&&x.id!==cur);if(pool.length){bonusQ=pool[Math.floor(Math.random()*pool.length)].id;render()}});
     q('#qw')&&(q('#qw').onclick=()=>{bonusQ=null;render()});
+    q('#bPrev')&&(q('#bPrev').onclick=()=>{bm=new Date(bm.getFullYear(),bm.getMonth()-1,1,12);bErr='';render()});
+    q('#bNext')&&(q('#bNext').onclick=()=>{bm=new Date(bm.getFullYear(),bm.getMonth()+1,1,12);bErr='';render()});
+    document.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{bcat=b.dataset.bc;const a=q('#ba').value,d=q('#bd').value,n=q('#bn').value;render();q('#ba').value=a;q('#bd').value=d;q('#bn').value=n});
+    q('#bAdd')&&(q('#bAdd').onclick=()=>{const a=parseFloat(String(q('#ba').value).replace(',','.')),d=q('#bd').value,n=q('#bn').value.trim().slice(0,40);
+      if(!(a>0&&a<10000)){bErr='Entre un montant supérieur à 0.';render();return}
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){bErr='Choisis une date.';render();return}
+      bErr='';S.bud=Array.isArray(S.bud)?S.bud:[];S.bud.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d,c:bcat,a:Math.round(a*100)/100,n});save();bm=new Date(+d.slice(0,4),+d.slice(5,7)-1,1,12);render()});
+    document.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{S.bud=(S.bud||[]).filter(x=>x.id!==b.dataset.bdel);save();render()});
     document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{factF=b.dataset.ff;render()});
     document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{remF=b.dataset.rf;remOpen=null;render()});
     document.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{remOpen=remOpen===b.dataset.rem?null:b.dataset.rem;render()});
