@@ -490,12 +490,12 @@ function cultureV(M){
    ${list.map(f=>`<div class="fc"><span class="ri">${f.i}</span><div><small class="sub">${f.c}</small><p>${f.t}</p></div></div>`).join('')}</div>`;
 }
 
-const BCATS=[['Serviettes','🩹'],['Tampons','🌸'],['Coupe / culotte','🌿'],['Antidouleurs','💊'],['Autre','🛍️']];
+const BCATS=[['Serviettes','🩹'],['Tampons','🌸'],['Cup / culotte','🌿'],['Antidouleurs','💊'],['Autre','🛍️']];
 let bm=new Date(today().getFullYear(),today().getMonth(),1,12),bcat='Serviettes',bErr='';
 const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const bmk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 function budgetV(){
-  const all=Array.isArray(S.bud)?S.bud:[],k=bmk(bm);
+  const all=Array.isArray(S.bud)?S.bud:[],k=bmk(bm);all.forEach(x=>{if(x.c==='Coupe / culotte')x.c='Cup / culotte'});
   const cur=all.filter(x=>(x.d||'').startsWith(k)).sort((a,b)=>b.d.localeCompare(a.d));
   const tot=cur.reduce((t,x)=>t+x.a,0);
   const by=BCATS.map(([c,i])=>[c,i,cur.filter(x=>x.c===c).reduce((t,x)=>t+x.a,0)]).filter(x=>x[2]>0);
@@ -515,7 +515,7 @@ function budgetV(){
    ${bErr?`<p class="sub" style="color:var(--rose)">${esc(bErr)}</p>`:''}
    <button class="btn" id="bAdd">Ajouter</button></div>
   ${cur.length?`<div class="card"><h2>Dépenses du mois</h2>${cur.map(x=>{const ic=(BCATS.find(c=>c[0]===x.c)||['','🛍️'])[1];return `<div class="set"><span>${ic} <b>${eur(x.a)}</b> <small class="sub">${fmt(D(x.d),{day:'numeric',month:'short'})} · ${esc(x.n||x.c)}</small></span><button class="chip" data-bdel="${x.id}" aria-label="Supprimer">✕</button></div>`}).join('')}</div>`:`<p class="sub" style="text-align:center;margin-top:14px">Aucune dépense notée ce mois-ci.</p>`}
-  <p class="note">Astuce : les protections réutilisables (coupe, culottes) coûtent plus cher au départ mais peuvent faire baisser ce budget sur la durée. Voir l'onglet Aide pour les prises en charge et les protections gratuites.</p>`;
+  <p class="note">Astuce : les protections réutilisables (cup, culottes) coûtent plus cher au départ mais peuvent faire baisser ce budget sur la durée. Voir l'onglet Aide pour les prises en charge et les protections gratuites.</p>`;
 }
 function aideV(){
   const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--vio);font-weight:600">${t}</a>`;
