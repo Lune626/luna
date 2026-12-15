@@ -26,6 +26,7 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 
 - Interface refondue (déc. 2026) : bloc CSS « refonte douce (v2) » en fin de <style> (police arrondie, cartes douces, boutons pastel, humeurs en grille, animation d'entrée)
 
+- Lulu (boule) : petite boule rose avec croissant de lune doré sur une antenne (variable `crown` dans `mascot()`), pour qu'on comprenne tout de suite l'idée
 - Mascottes (déc. 2026) : visage partagé `face()` refait en style kawaii (grands yeux brillants, joues rondes, bouche en ω) ; corps des mascottes « objets » (Lulu, goutte, lune, tampon, serviette, cœur) complétés par de petits bras qui bougent et des pieds sauf tampon et serviette (tableau `LM` dans `mascot()`) ; panda roux, loutre et lotus inchangés
 
 ## À savoir
