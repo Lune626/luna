@@ -26,7 +26,7 @@ Dépôt : Lune626/luna, branche `main`. Application web installable (PWA), un se
 
 - Interface refondue (déc. 2026) : bloc CSS « refonte douce (v2) » en fin de <style> (police arrondie, cartes douces, boutons pastel, humeurs en grille, animation d'entrée)
 
-- Mascottes (déc. 2026) : visage partagé `face()` refait en style kawaii (grands yeux brillants, joues rondes, bouche en ω) ; corps des mascottes « objets » (Lulu, goutte, lune, tampon, serviette, cœur) complétés par de petits bras qui bougent et des pieds (tableau `LM` dans `mascot()`) ; panda roux, loutre et lotus inchangés
+- Mascottes (déc. 2026) : visage partagé `face()` refait en style kawaii (grands yeux brillants, joues rondes, bouche en ω) ; corps des mascottes « objets » (Lulu, goutte, lune, tampon, serviette, cœur) complétés par de petits bras qui bougent et des pieds sauf tampon et serviette (tableau `LM` dans `mascot()`) ; panda roux, loutre et lotus inchangés
 
 ## À savoir
 - Anecdotes : 14 faits sur les règles dans les cultures et le monde (catégories Célébrations / Mots / Aujourd’hui), tous vérifiés par recherche web (déc. 2026). Ancien contenu histoire/corps/lune supprimé à la demande de l'utilisatrice

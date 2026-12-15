@@ -616,7 +616,7 @@ function mascot(m,skin,st){
   st=st||ST;skin=skin||S.skin||'boule';const act=st.act||'';let body='',fx=62,fy=60,fs=1,sh=26;
   const gl=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="url(#gloss)"/>`;
   const bounce=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity=".4" filter="url(#bl2)"/>`;
-  if(skin==='goutte'){fy=84;fs=.92;sh=30;
+  if(skin==='goutte'){fy=75;fs=.81;sh=28;
     const d="M62 8C62 8 20 56 20 84a42 42 0 0 0 84 0C104 56 62 8 62 8z";
     body=`<path d="${d}" fill="#9c1a33" transform="translate(0 5)"/><path d="${d}" fill="url(#g_goutte)"/>${bounce(76,108,20,7,'#ffa0b0')}<path d="M38 82q-1-16 9-30" stroke="url(#gloss)" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="36" cy="94" r="3.2" fill="#fff" opacity=".75"/>`}
   else if(skin==='lune'){fy=66;
@@ -673,11 +673,12 @@ function mascot(m,skin,st){
     body=`<path d="${d}" fill="#8f1d3f" transform="translate(0 5)"/><path d="${d}" fill="url(#g_heart)"/>${bounce(70,100,16,6,'#ffa0b8')}<path d="M29 48q4-11 15-13" stroke="url(#gloss)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="2.6" fill="#fff" opacity=".7"/>`}
   else{ // boule
     body=`<path d="M62 4a15 15 0 1 0 8 27 12 12 0 1 1-8-27z" fill="url(#g_vio)"/><path d="M56 9a10 10 0 0 0-3 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/><circle cx="62" cy="74" r="44" fill="#a02a55"/><circle cx="62" cy="68" r="44" fill="url(#g_boule)"/>${bounce(78,104,22,7,'#ffc0d4')}${gl(42,44,16,9,-35)}`}
-  {const LM={boule:['#f06b95','#c63f6e',44,82,21,110],goutte:['#ea4560','#b3213b',42,98,0,0],lune:['#f2cd63','#c99a3c',46,80,19,108],tampon:['#fde9f0','#e8a9c0',27,60,11,94],serviette:['#fde9f0','#e0a6bd',0,0,26,98],coeur:['#ee5a85','#b8284e',40,66,0,0]}[skin];
+  {const LM={boule:['#f06b95','#c63f6e',44,82,21,110],goutte:['#ea4560','#b3213b',42,98,15,121],lune:['#f2cd63','#c99a3c',46,80,19,108],tampon:['#fde9f0','#e8a9c0',27,60,0,0],serviette:['#fde9f0','#e0a6bd',0,0,0,0],coeur:['#ee5a85','#b8284e',40,66,19,106]}[skin];
    if(LM){const[c,dk,ax,ay,fo,fy2]=LM;
     const foot=x=>`<ellipse cx="${x}" cy="${fy2+3}" rx="10" ry="6" fill="${dk}"/><ellipse cx="${x}" cy="${fy2}" rx="10" ry="6" fill="${c}"/><ellipse cx="${x-2}" cy="${fy2-2}" rx="4" ry="1.8" fill="#fff" opacity=".5"/>`;
     const arm=(x,r,cl)=>`<g class="${cl}"><ellipse cx="${x}" cy="${ay+2}" rx="6.5" ry="10" transform="rotate(${r} ${x} ${ay})" fill="${dk}"/><ellipse cx="${x}" cy="${ay}" rx="6.5" ry="10" transform="rotate(${r} ${x} ${ay})" fill="${c}"/><ellipse cx="${x-1.5}" cy="${ay-4}" rx="2.2" ry="3.4" transform="rotate(${r} ${x} ${ay})" fill="#fff" opacity=".45"/></g>`;
-    body=(fo?foot(62-fo)+foot(62+fo):'')+body+(ax?arm(62-ax,28,'aml')+arm(62+ax,-28,'amr'):'');}}
+    body=(fo?foot(62-fo)+foot(62+fo):'')+body+(ax?arm(62-ax,28,'aml')+arm(62+ax,-28,'amr'):'');
+   if(skin==='goutte')body=`<g transform="translate(62 4) scale(.88) translate(-62 -4)">${body}</g>`;}}
   let pre='',post='',fm=m;
   const star=(x,y,d)=>`<path class="tw" style="animation-delay:${d}s" d="M${x} ${y-6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#ffc94d"/>`;
   if(act==='mens'){
